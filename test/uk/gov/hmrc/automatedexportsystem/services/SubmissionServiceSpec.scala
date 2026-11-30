@@ -265,7 +265,10 @@ class SubmissionServiceSpec extends AnyFreeSpecLike, Matchers, EitherValues, Sca
                       originalValue = Some("originalValue")
                     )
                   )
-                )
+                ),
+                canAmend = true,
+                canCancel = false,
+                isReadOnly = false
               )
 
             val result: Submission =

@@ -207,7 +207,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
           )
         ),
         updatedAt = dateTime,
-        metadata = Some(NonEmptyList.of(notificationError1, notificationError2))
+        metadata = Some(NonEmptyList.of(notificationError1, notificationError2)),
+        canAmend = false,
+        canCancel = false,
+        isReadOnly = false
       )
     end submission
 
@@ -364,7 +367,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
           )
         ),
         updatedAt = dateTime,
-        metadata = None
+        metadata = None,
+        canAmend = false,
+        canCancel = false,
+        isReadOnly = true
       )
     end submissionNoNonRootOptionals
 
@@ -402,7 +408,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
           )
         ),
         updatedAt = dateTime,
-        metadata = None
+        metadata = None,
+        canAmend = true,
+        canCancel = true,
+        isReadOnly = false
       )
     end submissionNoGoodsShipmentChildrenOptionals
 
@@ -421,7 +430,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
         ),
         goodsShipment = None,
         updatedAt = dateTime,
-        metadata = None
+        metadata = None,
+        canAmend = true,
+        canCancel = false,
+        isReadOnly = false
       )
     end submissionNoGoodsShipment
 
@@ -616,6 +628,9 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
                 <originalValue>originalValue2</originalValue>
               </error>
             </metadata>
+            <canAmend>false</canAmend>
+            <canCancel>false</canCancel>
+            <isReadOnly>false</isReadOnly>
           </Submission>
         end xml
 
@@ -677,6 +692,9 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               </GoodsItem>
             </GoodsShipment>
             <updatedAt>2026-08-11T00:00:00</updatedAt>
+            <canAmend>false</canAmend>
+            <canCancel>false</canCancel>
+            <isReadOnly>true</isReadOnly>
           </Submission>
         end xml
 
@@ -707,6 +725,9 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               </Consignment>
             </GoodsShipment>
             <updatedAt>2026-08-11T00:00:00</updatedAt>
+            <canAmend>true</canAmend>
+            <canCancel>true</canCancel>
+            <isReadOnly>false</isReadOnly>
           </Submission>
         end xml
 
@@ -728,8 +749,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               <referenceNumber>referenceNumber</referenceNumber>
             </CustomsOfficeOfExitActual>
             <updatedAt>2026-08-11T00:00:00</updatedAt>
+            <canAmend>true</canAmend>
+            <canCancel>false</canCancel>
+            <isReadOnly>false</isReadOnly>
           </Submission>
-
         XmlOps.normalize(TestData.submissionNoGoodsShipment.toXmlRoot) shouldBe XmlOps.normalize(xml)
       }
     }
@@ -747,7 +770,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               customsOfficeOfExitActual = TestData.mongoAesIE507MessageOneEvent.customsOfficeOfExitActual,
               goodsShipment = TestData.mongoAesIE507MessageOneEvent.goodsShipment,
               updatedAt = TestData.dateTime,
-              metadata = None
+              metadata = None,
+              canAmend = true,
+              canCancel = false,
+              isReadOnly = false
             )
 
           Submission.fromMongoAesIE507Message(TestData.mongoAesIE507MessageOneEvent) shouldBe submission
@@ -762,7 +788,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               customsOfficeOfExitActual = TestData.mongoAesIE507MessageOneEvent.customsOfficeOfExitActual,
               goodsShipment = TestData.mongoAesIE507MessageOneEvent.goodsShipment,
               updatedAt = TestData.dateTime,
-              metadata = Some(NonEmptyList.of(TestData.notificationError1, TestData.notificationError2))
+              metadata = Some(NonEmptyList.of(TestData.notificationError1, TestData.notificationError2)),
+              canAmend = true,
+              canCancel = false,
+              isReadOnly = false
             )
 
           Submission.fromMongoAesIE507Message(TestData.mongoAesIE507MessageMultipleEvents) shouldBe submission
