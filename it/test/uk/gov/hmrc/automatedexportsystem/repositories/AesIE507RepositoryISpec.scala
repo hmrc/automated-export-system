@@ -28,8 +28,7 @@ import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
 import uk.gov.hmrc.automatedexportsystem.config.AppConfig
 import uk.gov.hmrc.automatedexportsystem.errors.MongoError
 import uk.gov.hmrc.automatedexportsystem.generators.MongoAesIE507MessageGenerator
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.SubmissionId
-import uk.gov.hmrc.automatedexportsystem.models.IE507.{CorrelationId, EoriNumber, ExportOperationType, Mrn}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.mongo.SingleUpdateStatus
 import uk.gov.hmrc.automatedexportsystem.models.mongo.read.{MongoAesIE507MessageNfrWarning, MongoAesIE507MessageSummary, MongoAesIE507MessageUnresolvedNotifications}
 import uk.gov.hmrc.automatedexportsystem.models.mongo.write.MongoAesIE507Message
@@ -84,8 +83,8 @@ class AesIE507RepositoryISpec
       MongoAesIE507MessageSummary(
         submissionId = message.submissionId,
         exportOperation = message.exportOperation,
-        customsOfficeOfExitActual = message.customsOfficeOfExitActual,
-        ducr = message.goodsShipment.map(_.consignment.referenceNumberUCR),
+        glc = message.goodsShipment.consignment.locationOfGoods.glc,
+        ducr = message.goodsShipment.consignment.referenceNumberUCR,
         updatedAt = message.updatedAt,
         status = message.metadata.toList
           .maxBy(event => (event.dateUpdated, event.dateCreated))
@@ -1165,7 +1164,7 @@ class AesIE507RepositoryISpec
           result shouldBe List(
             MongoAesIE507MessageNfrWarning(
               mrn = message.exportOperation.mrn,
-              ducr = message.goodsShipment.map(_.consignment.referenceNumberUCR)
+              ducr = message.goodsShipment.consignment.referenceNumberUCR
             )
           )
 
@@ -1222,11 +1221,11 @@ class AesIE507RepositoryISpec
           result should contain theSameElementsAs List(
             MongoAesIE507MessageNfrWarning(
               mrn = message1.exportOperation.mrn,
-              ducr = message1.goodsShipment.map(_.consignment.referenceNumberUCR)
+              ducr = message1.goodsShipment.consignment.referenceNumberUCR
             ),
             MongoAesIE507MessageNfrWarning(
               mrn = message2.exportOperation.mrn,
-              ducr = message2.goodsShipment.map(_.consignment.referenceNumberUCR)
+              ducr = message2.goodsShipment.consignment.referenceNumberUCR
             )
           )
 
@@ -1345,7 +1344,7 @@ class AesIE507RepositoryISpec
           firstResult shouldBe List(
             MongoAesIE507MessageNfrWarning(
               mrn = message.exportOperation.mrn,
-              ducr = message.goodsShipment.map(_.consignment.referenceNumberUCR)
+              ducr = message.goodsShipment.consignment.referenceNumberUCR
             )
           )
 

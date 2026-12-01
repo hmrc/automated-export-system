@@ -26,11 +26,11 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatestplus.mockito.MockitoSugar
 import uk.gov.hmrc.automatedexportsystem.errors.{MongoError, SubmissionServiceError}
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.{AesIE507Message, SubmissionId}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.mongo.SingleUpdateStatus
 import uk.gov.hmrc.automatedexportsystem.models.mongo.read.MongoAesIE507MessageSummary
 import uk.gov.hmrc.automatedexportsystem.models.mongo.write.MongoAesIE507Message
-import uk.gov.hmrc.automatedexportsystem.models.notification.{AesDigitalNotification, NotificationError, NotificationEvent, NotificationEventStatus, NotificationStatus}
+import uk.gov.hmrc.automatedexportsystem.models.notification.*
 import uk.gov.hmrc.automatedexportsystem.models.responses.{Submission, SubmissionSummary, SubmissionSummaryList}
 import uk.gov.hmrc.automatedexportsystem.repositories.AesIE507Repository
 import uk.gov.hmrc.automatedexportsystem.util.IdGenerator
@@ -83,10 +83,18 @@ class SubmissionServiceSpec extends AnyFreeSpecLike, Matchers, EitherValues, Sca
           discrepanciesExist = DiscrepanciesExist(true),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = None
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
+        )
       )
 
     val notificationEvent1: NotificationEvent =
@@ -136,10 +144,18 @@ class SubmissionServiceSpec extends AnyFreeSpecLike, Matchers, EitherValues, Sca
           discrepanciesExist = DiscrepanciesExist(true),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
         ),
-        goodsShipment = None,
         metadata = NonEmptyList.of(
           notificationEvent1,
           notificationEvent2,
@@ -156,10 +172,8 @@ class SubmissionServiceSpec extends AnyFreeSpecLike, Matchers, EitherValues, Sca
           discrepanciesExist = DiscrepanciesExist(true),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        ducr = None,
+        glc = GoodsLocationCode("glc"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr"),
         status = NotificationEventStatus.Awaiting,
         updatedAt = instant
       )
@@ -189,8 +203,8 @@ class SubmissionServiceSpec extends AnyFreeSpecLike, Matchers, EitherValues, Sca
             SubmissionSummary(
               submissionId = TestData.submissionId,
               mrn = Mrn("mrn"),
-              ducr = None,
-              officeOfExitCode = ReferenceNumber("referenceNumber"),
+              ducr = ReferenceNumberUcr("referenceNumberUcr"),
+              glc = GoodsLocationCode("glc"),
               updatedAt = TestData.dateTime,
               status = NotificationEventStatus.Awaiting
             )
@@ -253,7 +267,6 @@ class SubmissionServiceSpec extends AnyFreeSpecLike, Matchers, EitherValues, Sca
                 submissionId = TestData.submissionId,
                 status = NotificationEventStatus.Rejected,
                 exportOperation = TestData.mongoAesIE507Message.exportOperation,
-                customsOfficeOfExitActual = TestData.mongoAesIE507Message.customsOfficeOfExitActual,
                 goodsShipment = TestData.mongoAesIE507Message.goodsShipment,
                 updatedAt = TestData.dateTime,
                 metadata = Some(

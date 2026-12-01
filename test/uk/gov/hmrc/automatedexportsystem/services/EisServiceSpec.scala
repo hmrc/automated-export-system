@@ -17,7 +17,7 @@
 package uk.gov.hmrc.automatedexportsystem.services
 
 import helpers.EitherTFutureOps.{toEitherTLeft, toEitherTRight}
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.when
 import org.scalatest.EitherValues
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.freespec.AnyFreeSpecLike
@@ -27,7 +27,7 @@ import uk.gov.hmrc.automatedexportsystem.config.AppConfig
 import uk.gov.hmrc.automatedexportsystem.connectors.EisConnector
 import uk.gov.hmrc.automatedexportsystem.errors.{ConnectorError, EisServiceError}
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.{AesIE507Message, SubmissionId}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.*
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request, EisIE507RequestHeaders, SourceFaultDetail}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
@@ -51,6 +51,18 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
       HttpHeader.Authorization(s"Bearer $eisToken")
     val dateHeader: HttpHeader.Date = HttpHeader.Date("date")
 
+    val customsOfficeOfExitActual: CustomsOfficeOfExitActual = CustomsOfficeOfExitActual(
+      referenceNumber = ReferenceNumber("referenceNumber")
+    )
+
+    val typeOfLocation = TypeOfLocation("typeOfLocation")
+    val qualifierOfIdentification: QualifierOfIdentification =
+      QualifierOfIdentification("qualifierOfIdentification")
+    val unLocode: UnLocode = UnLocode("unLocode")
+
+    val glcSplit: (TypeOfLocation, QualifierOfIdentification, UnLocode) =
+      (typeOfLocation, qualifierOfIdentification, unLocode)
+
     val aesIE507Message: AesIE507Message =
       AesIE507Message(
         submissionId = Some(SubmissionId(id)),
@@ -60,10 +72,18 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = None
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
+        )
       )
 
     val eisIE507Request: EisIE507Request =
@@ -91,7 +111,24 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
             customsOfficeOfExitActual = CustomsOfficeOfExitActual(
               referenceNumber = ReferenceNumber("referenceNumber")
             ),
-            goodsShipment = None
+            goodsShipment = GoodsShipmentEis(
+              consignment = ConsignmentEis(
+                modeOfTransportAtTheBorder = None,
+                referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                parentUcrId = None,
+                transportEquipment = None,
+                locationOfGoods = LocationOfGoodsEis(
+                  typeOfLocation = TypeOfLocation("typeOfLocation"),
+                  qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
+                  authorisationNumber = None,
+                  additionalIdentifier = None,
+                  unLocode = Some(UnLocode("unLocode"))
+                ),
+                activeBorderTransportMeans = None,
+                transportDocument = None
+              ),
+              goodsItem = None
+            )
           )
         )
       )
@@ -111,11 +148,13 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
 
   given hc: HeaderCarrier = HeaderCarrier()
 
-  val eisConnector:    EisConnector    = mock[EisConnector]
-  val eisIE507Factory: EisIE507Factory = mock[EisIE507Factory]
-  val appConfig:       AppConfig       = mock[AppConfig]
+  val eisConnector:       EisConnector       = mock[EisConnector]
+  val eisIE507Factory:    EisIE507Factory    = mock[EisIE507Factory]
+  val glcCodeListService: GlcCodeListService = mock[GlcCodeListService]
+  val appConfig:          AppConfig          = mock[AppConfig]
 
-  val eisService: EisService = EisService(eisConnector, eisIE507Factory, appConfig)
+  val eisService: EisService =
+    EisService(eisConnector, eisIE507Factory, glcCodeListService, appConfig)
 
   "EisService" - {
 
@@ -125,9 +164,12 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
 
         "when EisConnector returns nothing" in {
           when(appConfig.eisToken).thenReturn(TestData.eisToken)
+
           when(
             eisIE507Factory.request(
               TestData.aesIE507Message,
+              TestData.customsOfficeOfExitActual,
+              TestData.glcSplit,
               TestData.eoriNumber,
               TestData.authorizationHeader,
               TestData.correlationId
@@ -148,13 +190,6 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
             .value
 
           result shouldBe Right(())
-
-          verify(eisIE507Factory).request(
-            TestData.aesIE507Message,
-            TestData.eoriNumber,
-            HttpHeader.Authorization("Bearer token"),
-            TestData.correlationId
-          )
         }
       }
 
@@ -166,6 +201,8 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
           when(
             eisIE507Factory.request(
               TestData.aesIE507Message,
+              TestData.customsOfficeOfExitActual,
+              TestData.glcSplit,
               TestData.eoriNumber,
               TestData.authorizationHeader,
               TestData.correlationId
@@ -193,9 +230,12 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
 
         "when EisConnector returns a ConnectorError" in {
           when(appConfig.eisToken).thenReturn(TestData.eisToken)
+
           when(
             eisIE507Factory.request(
               TestData.aesIE507Message,
+              TestData.customsOfficeOfExitActual,
+              TestData.glcSplit,
               TestData.eoriNumber,
               TestData.authorizationHeader,
               TestData.correlationId

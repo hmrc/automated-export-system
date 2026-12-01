@@ -32,7 +32,7 @@ import uk.gov.hmrc.automatedexportsystem.controllers.parsers.XmlBodyParsers
 import uk.gov.hmrc.automatedexportsystem.errors.*
 import uk.gov.hmrc.automatedexportsystem.helpers.{AllMocks, BaseSpec}
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.{AesIE507Message, SubmissionId}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, SourceFaultDetail}
 import uk.gov.hmrc.automatedexportsystem.models.http.{CustomHeaderNames, HttpHeader}
 import uk.gov.hmrc.automatedexportsystem.models.mongo.SingleUpdateStatus
@@ -62,8 +62,8 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
       SubmissionSummary(
         submissionId = submissionId,
         mrn = Mrn("mrn"),
-        ducr = Some(ReferenceNumberUcr("referenceNumberUcr")),
-        officeOfExitCode = ReferenceNumber("referenceNumber"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr"),
+        glc = GoodsLocationCode("glc"),
         updatedAt = dateTime,
         status = NotificationEventStatus.Awaiting
       )
@@ -72,8 +72,8 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
       SubmissionSummary(
         submissionId = submissionId,
         mrn = Mrn("mrn"),
-        ducr = None,
-        officeOfExitCode = ReferenceNumber("referenceNumber"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr"),
+        glc = GoodsLocationCode("glc"),
         updatedAt = dateTime,
         status = NotificationEventStatus.Awaiting
       )
@@ -94,10 +94,18 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
           discrepanciesExist = DiscrepanciesExist(true),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
         ),
-        goodsShipment = None,
         updatedAt = dateTime,
         metadata = None,
         canAmend = false,
@@ -114,10 +122,18 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(false)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("GB000001")
-        ),
-        goodsShipment = None
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
+        )
       )
 
     val aesIE507MessageValidXml: Elem =

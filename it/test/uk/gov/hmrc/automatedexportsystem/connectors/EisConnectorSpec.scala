@@ -61,10 +61,18 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = None
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
+        )
       )
 
     val eisIE507Request: EisIE507Request =
@@ -92,7 +100,24 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
             customsOfficeOfExitActual = CustomsOfficeOfExitActual(
               referenceNumber = ReferenceNumber("referenceNumber")
             ),
-            goodsShipment = None
+            goodsShipment = GoodsShipmentEis(
+              consignment = ConsignmentEis(
+                modeOfTransportAtTheBorder = None,
+                referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                parentUcrId = None,
+                transportEquipment = None,
+                locationOfGoods = LocationOfGoodsEis(
+                  typeOfLocation = TypeOfLocation("typeOfLocation"),
+                  qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
+                  authorisationNumber = None,
+                  additionalIdentifier = None,
+                  unLocode = Some(UnLocode("unLocode"))
+                ),
+                activeBorderTransportMeans = None,
+                transportDocument = None
+              ),
+              goodsItem = None
+            )
           )
         )
       )
