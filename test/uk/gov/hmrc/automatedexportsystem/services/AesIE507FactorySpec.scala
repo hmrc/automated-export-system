@@ -54,7 +54,7 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
             referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
             parentUcrId = None,
             transportEquipment = None,
-            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
             activeBorderTransportMeans = None,
             transportDocument = None
           ),
@@ -97,7 +97,7 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                   referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
                   parentUcrId = None,
                   transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
                   activeBorderTransportMeans = None,
                   transportDocument = None
                 ),
@@ -148,7 +148,7 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                   referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
                   parentUcrId = None,
                   transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
                   activeBorderTransportMeans = None,
                   transportDocument = None
                 ),
@@ -196,7 +196,7 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                   referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
                   parentUcrId = None,
                   transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
                   activeBorderTransportMeans = None,
                   transportDocument = None
                 ),
@@ -245,7 +245,7 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                   referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
                   parentUcrId = None,
                   transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
                   activeBorderTransportMeans = None,
                   transportDocument = None
                 ),

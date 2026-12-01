@@ -78,7 +78,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
               )
             ),
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
             activeBorderTransportMeans = Some(
               ActiveBorderTransportMeans(
@@ -183,7 +183,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |        } ]
           |      } ],
           |      "locationOfGoods" : {
-          |        "glc" : "glc"
+          |        "goodsLocationCode" : "glc"
           |      },
           |      "activeBorderTransportMeans" : {
           |        "typeOfIdentification" : "typeOfIdentification",
@@ -279,7 +279,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
               )
             ),
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
             activeBorderTransportMeans = Some(
               ActiveBorderTransportMeans(
@@ -373,7 +373,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |        "goodsReference" : [ { } ]
           |      } ],
           |      "locationOfGoods" : {
-          |        "glc" : "glc"
+          |        "goodsLocationCode" : "glc"
           |      },
           |      "activeBorderTransportMeans" : { },
           |      "transportDocument" : [ { } ]
@@ -431,7 +431,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
             parentUcrId = Some(ParentUcrId("parentUcrId")),
             transportEquipment = None,
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
             activeBorderTransportMeans = Some(
               ActiveBorderTransportMeans(
@@ -483,7 +483,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |      "referenceNumberUCR" : "referenceNumberUcr",
           |      "parentUcrId" : "parentUcrId",
           |      "locationOfGoods" : {
-          |        "glc" : "glc"
+          |        "goodsLocationCode" : "glc"
           |      },
           |      "activeBorderTransportMeans" : {
           |        "typeOfIdentification" : "typeOfIdentification",

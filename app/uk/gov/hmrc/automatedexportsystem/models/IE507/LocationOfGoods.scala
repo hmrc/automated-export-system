@@ -20,7 +20,7 @@ import play.api.libs.json.{Format, Json}
 import uk.gov.hmrc.automatedexportsystem.xml.XmlWriter.toXml
 import uk.gov.hmrc.automatedexportsystem.xml.{XmlPath, XmlReader, XmlRootTag, XmlWriter}
 
-final case class LocationOfGoods(glc: GoodsLocationCode)
+final case class LocationOfGoods(goodsLocationCode: GoodsLocationCode)
 
 object LocationOfGoods:
   given mongoFormat: Format[LocationOfGoods] = Json.format[LocationOfGoods]
@@ -28,11 +28,11 @@ object LocationOfGoods:
   given locationOfGoodsTag: XmlRootTag[LocationOfGoods] = XmlRootTag("LocationOfGoods")
 
   given locationOfGoodsXmlWriter: XmlWriter[LocationOfGoods] =
-    (o, label) => XmlWriter.elem(label, o.glc.toXml("glc"))
+    (o, label) => XmlWriter.elem(label, o.goodsLocationCode.toXml("goodsLocationCode"))
 
   given locationOfGoodsXmlReader: XmlReader[LocationOfGoods] =
     XmlReader.nonEmptyReader { (xml, path) =>
-      (XmlPath \ "glc")
+      (XmlPath \ "goodsLocationCode")
         .read[GoodsLocationCode](xml, path)
         .map(LocationOfGoods.apply)
     }

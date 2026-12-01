@@ -19,21 +19,24 @@ package uk.gov.hmrc.automatedexportsystem.controllers
 import cats.data.{EitherT, NonEmptyList}
 import com.github.tomakehurst.wiremock.client.MappingBuilder
 import com.github.tomakehurst.wiremock.client.WireMock.*
+import com.google.inject.{AbstractModule, TypeLiteral}
 import helpers.EitherTFutureOps.{toEitherTLeft, toEitherTRight}
 import helpers.XmlOps
 import org.apache.pekko.util.ByteString
 import org.mockito.ArgumentMatchers.any as mAny
 import org.mockito.Mockito.when
 import org.mongodb.scala.model.Filters
-import play.api.inject.Binding
+import play.api.inject.guice.GuiceableModule
 import play.api.mvc.{AnyContentAsEmpty, Result}
 import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers}
 import play.api.{Application, inject}
 import uk.gov.hmrc.automatedexportsystem.connectors.EisConnector
+import uk.gov.hmrc.automatedexportsystem.csv.CsvResource
 import uk.gov.hmrc.automatedexportsystem.errors.{ConnectorError, MongoError}
 import uk.gov.hmrc.automatedexportsystem.helpers.BaseISpec
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
+import uk.gov.hmrc.automatedexportsystem.models.codelists.*
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request}
 import uk.gov.hmrc.automatedexportsystem.models.http.{CustomHeaderNames, HttpHeader}
 import uk.gov.hmrc.automatedexportsystem.models.mongo.SingleUpdateStatus
@@ -41,6 +44,7 @@ import uk.gov.hmrc.automatedexportsystem.models.mongo.write.MongoAesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.notification.{NotificationEvent, NotificationEventStatus}
 import uk.gov.hmrc.automatedexportsystem.models.responses.{SubmissionSummary, SubmissionSummaryList}
 import uk.gov.hmrc.automatedexportsystem.repositories.{AesIE507Repository, AesIE507RepositoryImpl}
+import uk.gov.hmrc.automatedexportsystem.services.CsvLoader
 import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.*
@@ -59,6 +63,25 @@ class SubmissionControllerITSpec extends BaseISpec:
     val eisToken:        String        = "token"
     val bearerToken:     String        = s"Bearer $eisToken"
     val correlationId:   CorrelationId = CorrelationId("correlationId")
+
+    val glc: GoodsLocationCode = GoodsLocationCode("GBAUBELBELGVM")
+
+    val customsOfficeOfExitActual: CustomsOfficeOfExitActual = CustomsOfficeOfExitActual(
+      referenceNumber = ReferenceNumber("referenceNumber")
+    )
+
+    val typeOfLocation:            TypeOfLocation            = TypeOfLocation("A")
+    val qualifierOfIdentification: QualifierOfIdentification = QualifierOfIdentification("U")
+    val unLocode:                  UnLocode                  = UnLocode("BELBELGVM")
+
+    val glcCodeListEntry: GlcCodeListEntry =
+      GlcCodeListEntry(
+        GlcLocationCode(glc.value),
+        GlcLocation("glcLocation"),
+        GlcDescription("glcDescription"),
+        GlcOfficeOfExitName("glcOfficeOfExitName"),
+        GlcOfficeOfExit(customsOfficeOfExitActual.referenceNumber.value)
+      )
 
     val correlationIdHeader: HttpHeader.CorrelationId = HttpHeader.CorrelationId(correlationId.value)
     val authorizationHeader: HttpHeader.Authorization = HttpHeader.Authorization(bearerToken)
@@ -131,7 +154,7 @@ class SubmissionControllerITSpec extends BaseISpec:
               )
             ),
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = glc
             ),
             activeBorderTransportMeans = Some(
               ActiveBorderTransportMeans(
@@ -195,7 +218,7 @@ class SubmissionControllerITSpec extends BaseISpec:
         updatedAt = instant,
         exportOperation = ExportOperation(
           exportOperationType = ExportOperationType.Cancel,
-          mrn = Mrn("26GB0000X6524786A9"),
+          mrn = Mrn("mrn"),
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
@@ -205,7 +228,7 @@ class SubmissionControllerITSpec extends BaseISpec:
             referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
             parentUcrId = None,
             transportEquipment = None,
-            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            locationOfGoods = LocationOfGoods(goodsLocationCode = glc),
             activeBorderTransportMeans = None,
             transportDocument = None
           ),
@@ -255,9 +278,6 @@ class SubmissionControllerITSpec extends BaseISpec:
           <discrepanciesExist>1</discrepanciesExist>
           <splitIndicator>0</splitIndicator>
         </ExportOperation>
-        <CustomsOfficeOfExitActual>
-          <referenceNumber>IEARK100</referenceNumber>
-        </CustomsOfficeOfExitActual>
         <GoodsShipment>
           <Consignment>
             <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -285,11 +305,7 @@ class SubmissionControllerITSpec extends BaseISpec:
               </GoodsReference>
             </TransportEquipment>
             <LocationOfGoods>
-              <typeOfLocation>A</typeOfLocation>
-              <qualifierOfIdentification>B</qualifierOfIdentification>
-              <authorisationNumber>AUTH12345</authorisationNumber>
-              <additionalIdentifier>AD01</additionalIdentifier>
-              <UNLocode>UNLOCODE123</UNLocode>
+              <goodsLocationCode>{glc.value}</goodsLocationCode>
             </LocationOfGoods>
             <ActiveBorderTransportMeans>
               <typeOfIdentification>20</typeOfIdentification>
@@ -371,7 +387,7 @@ class SubmissionControllerITSpec extends BaseISpec:
             <splitIndicator>0</splitIndicator>
           </ExportOperation>
           <CustomsOfficeOfExitActual>
-            <referenceNumber>IEARK100</referenceNumber>
+            <referenceNumber>{customsOfficeOfExitActual.referenceNumber.value}</referenceNumber>
           </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
@@ -400,11 +416,9 @@ class SubmissionControllerITSpec extends BaseISpec:
                 </GoodsReference>
               </TransportEquipment>
               <LocationOfGoods>
-                <typeOfLocation>A</typeOfLocation>
-                <qualifierOfIdentification>B</qualifierOfIdentification>
-                <authorisationNumber>AUTH12345</authorisationNumber>
-                <additionalIdentifier>AD01</additionalIdentifier>
-                <UNLocode>UNLOCODE123</UNLocode>
+                <typeOfLocation>{typeOfLocation.value}</typeOfLocation>
+                <qualifierOfIdentification>{qualifierOfIdentification.value}</qualifierOfIdentification>
+                <UNLocode>{unLocode.value}</UNLocode>
               </LocationOfGoods>
               <ActiveBorderTransportMeans>
                 <typeOfIdentification>20</typeOfIdentification>
@@ -479,9 +493,14 @@ class SubmissionControllerITSpec extends BaseISpec:
           <discrepanciesExist>0</discrepanciesExist>
           <splitIndicator>1</splitIndicator>
         </ExportOperation>
-        <CustomsOfficeOfExitActual>
-          <referenceNumber>IEARK100</referenceNumber>
-        </CustomsOfficeOfExitActual>
+        <GoodsShipment>
+          <Consignment>
+            <referenceNumberUCR>6GB536187624189-S458</referenceNumberUCR>
+            <LocationOfGoods>
+              <goodsLocationCode>{glc.value}</goodsLocationCode>
+            </LocationOfGoods>
+          </Consignment>
+        </GoodsShipment>
       </aes:Submission>
 
     val eisIE507MessageNoOptionalsXml: Elem =
@@ -501,10 +520,82 @@ class SubmissionControllerITSpec extends BaseISpec:
             <splitIndicator>1</splitIndicator>
           </ExportOperation>
           <CustomsOfficeOfExitActual>
-            <referenceNumber>IEARK100</referenceNumber>
+            <referenceNumber>{customsOfficeOfExitActual.referenceNumber.value}</referenceNumber>
           </CustomsOfficeOfExitActual>
+          <GoodsShipment>
+            <Consignment>
+              <referenceNumberUCR>6GB536187624189-S458</referenceNumberUCR>
+              <LocationOfGoods>
+                <typeOfLocation>{typeOfLocation.value}</typeOfLocation>
+                <qualifierOfIdentification>{qualifierOfIdentification.value}</qualifierOfIdentification>
+                <UNLocode>{unLocode.value}</UNLocode>
+              </LocationOfGoods>
+            </Consignment>
+          </GoodsShipment>
         </Body>
       </n:CC507C>
+    end eisIE507MessageNoOptionalsXml
+
+    val aesIE507MessageInvalidMissingRequired: Elem =
+      <aes:Submission xmlns:aes="http://ecs.dgtaxud.ec">
+        <submissionId>{id1}</submissionId>
+        <ExportOperation>
+          <type>1</type>
+          <discrepanciesExist>0</discrepanciesExist>
+          <splitIndicator>0</splitIndicator>
+        </ExportOperation>
+        <GoodsShipment>
+          <Consignment>
+            <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
+            <LocationOfGoods>
+            </LocationOfGoods>
+            <ActiveBorderTransportMeans>
+              <typeOfIdentification>20</typeOfIdentification>
+              <identificationNumber>IDNUMBER123</identificationNumber>
+            </ActiveBorderTransportMeans>
+            <TransportDocument>
+              <sequenceNumber>1</sequenceNumber>
+              <type>2</type>
+              <referenceNumber>REF123</referenceNumber>
+            </TransportDocument>
+          </Consignment>
+          <GoodsItem>
+            <declarationGoodsItemNumber>1</declarationGoodsItemNumber>
+            <referenceNumberUCR>4AA09AZ(-//)</referenceNumberUCR>
+            <Commodity>
+              <GoodsMeasure>
+                <netMass>900.500000</netMass>
+              </GoodsMeasure>
+            </Commodity>
+            <Packaging>
+              <sequenceNumber>1</sequenceNumber>
+              <typeOfPackages>PA</typeOfPackages>
+              <numberOfPackages>10</numberOfPackages>
+              <shippingMarks>MARKS123</shippingMarks>
+            </Packaging>
+          </GoodsItem>
+        </GoodsShipment>
+      </aes:Submission>
+    end aesIE507MessageInvalidMissingRequired
+
+    val aesIE507MessageInvalidBadPatterns: Elem =
+      <aes:Submission xmlns:aes="http://ecs.dgtaxud.ec">
+        <submissionId></submissionId>
+        <ExportOperation>
+          <type></type>
+          <MRN></MRN>
+          <discrepanciesExist></discrepanciesExist>
+          <splitIndicator></splitIndicator>
+        </ExportOperation>
+        <GoodsShipment>
+          <Consignment>
+            <referenceNumberUCR>6GB536187624189-S458</referenceNumberUCR>
+            <LocationOfGoods>
+              <goodsLocationCode>glc</goodsLocationCode>
+            </LocationOfGoods>
+          </Consignment>
+        </GoodsShipment>
+      </aes:Submission>
 
     def eisPostRequestMappingBuilder(eisIE507MessageXml: Elem): MappingBuilder =
       post(urlEqualTo("/cds/aesIE507Request/v1"))
@@ -520,12 +611,22 @@ class SubmissionControllerITSpec extends BaseISpec:
 
   object Setup extends Setup
 
+  val glcCodeListLoader: CsvLoader.GlcCodeListLoader = mock
+
+  when(glcCodeListLoader.load(CsvResource.GlcCodeList))
+    .thenReturn(NonEmptyList.one(Setup.glcCodeListEntry).toEitherTRight)
+
   override def config: Map[String, Any] =
     super.config ++ Map("microservice.services.eis.bearerToken" -> Setup.eisToken)
 
-  override def bindingOverrides: Seq[Binding[_]] =
+  override def bindingOverrides: Seq[GuiceableModule] =
     super.bindingOverrides ++ Seq(
-      inject.bind[Clock].toInstance(Clock.fixed(Setup.instant, ZoneOffset.UTC))
+      new AbstractModule {
+        override def configure(): Unit = {
+          bind(classOf[Clock]).toInstance(Clock.fixed(Setup.instant, ZoneOffset.UTC))
+          bind(new TypeLiteral[CsvLoader.GlcCodeListLoader]() {}).toInstance(glcCodeListLoader)
+        }
+      }
     )
 
   val aesIE507Repository: AesIE507RepositoryImpl = app.injector.instanceOf[AesIE507RepositoryImpl]
@@ -572,7 +673,7 @@ class SubmissionControllerITSpec extends BaseISpec:
                 .withBody(requestXml)
 
             val result: Future[Result] = Helpers.route(app, request).value
-
+            println(Helpers.contentAsString(result))
             Helpers.status(result)         shouldBe Helpers.ACCEPTED
             Helpers.contentType(result)    shouldBe None
             Helpers.contentAsBytes(result) shouldBe ByteString.empty
@@ -611,7 +712,7 @@ class SubmissionControllerITSpec extends BaseISpec:
                 .withBody(requestXml)
 
             val result: Future[Result] = Helpers.route(app, request).value
-
+            println(Helpers.contentAsString(result))
             Helpers.status(result)         shouldBe Helpers.ACCEPTED
             Helpers.contentType(result)    shouldBe None
             Helpers.contentAsBytes(result) shouldBe ByteString.empty
@@ -742,7 +843,6 @@ class SubmissionControllerITSpec extends BaseISpec:
         "when the request contains a valid XML body that doesn't pass AES IE507 request schema validation" - {
 
           "due to missing required elements" in new Setup {
-            val requestXml: Elem = XmlOps.loadXmlFromPath("/testdata/aesIE507RequestInvalidMissingRequired.xml").value
             stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
@@ -758,7 +858,7 @@ class SubmissionControllerITSpec extends BaseISpec:
                 Helpers.AUTHORIZATION -> "Bearer valid-token-123",
                 "X-Session-ID"        -> "some-session-id"
               )
-              .withBody(requestXml)
+              .withBody(aesIE507MessageInvalidMissingRequired)
 
             val xmlFailedValidationErrorResponseXml: Elem =
               <errorResponse>
@@ -768,22 +868,22 @@ class SubmissionControllerITSpec extends BaseISpec:
                 <errors>
                   <error>
                     <line>5</line>
-                    <column>33</column>
+                    <column>31</column>
                     <message>cvc-complex-type.2.4.a: Invalid content was found starting with element 'discrepanciesExist'. One of '{{MRN}}' is expected.</message>
                   </error>
                   <error>
-                    <line>14</line>
-                    <column>34</column>
+                    <line>11</line>
+                    <column>30</column>
                     <message>cvc-complex-type.2.4.a: Invalid content was found starting with element 'LocationOfGoods'. One of '{{referenceNumberUCR}}' is expected.</message>
                   </error>
                   <error>
-                    <line>16</line>
-                    <column>35</column>
-                    <message>cvc-complex-type.2.4.b: The content of element 'LocationOfGoods' is not complete. One of '{{qualifierOfIdentification}}' is expected.</message>
+                    <line>12</line>
+                    <column>31</column>
+                    <message>cvc-complex-type.2.4.b: The content of element 'LocationOfGoods' is not complete. One of '{{goodsLocationCode}}' is expected.</message>
                   </error>
                   <error>
-                    <line>32</line>
-                    <column>34</column>
+                    <line>28</line>
+                    <column>26</column>
                     <message>cvc-complex-type.2.4.a: Invalid content was found starting with element 'netMass'. One of '{{grossMass}}' is expected.</message>
                   </error>
                 </errors>
@@ -799,8 +899,6 @@ class SubmissionControllerITSpec extends BaseISpec:
           }
 
           "due to elements not matching the required patterns" in new Setup {
-            val requestXml: Elem = XmlOps.loadXmlFromPath("/testdata/aesIE507RequestInvalidBadPatterns.xml").value
-
             stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
@@ -816,7 +914,7 @@ class SubmissionControllerITSpec extends BaseISpec:
                 Helpers.AUTHORIZATION -> "Bearer valid-token-123",
                 "X-Session-ID"        -> "some-session-id"
               )
-              .withBody(requestXml)
+              .withBody(aesIE507MessageInvalidBadPatterns)
 
             val xmlFailedValidationErrorResponseXml: Elem =
               <errorResponse>
@@ -836,53 +934,53 @@ class SubmissionControllerITSpec extends BaseISpec:
                   </error>
                   <error>
                     <line>4</line>
-                    <column>20</column>
+                    <column>18</column>
                     <message>cvc-pattern-valid: Value '' is not facet-valid with respect to pattern '[1-3]{{1}}' for type 'UK_OneToThreeType'.</message>
                   </error>
                   <error>
                     <line>4</line>
-                    <column>20</column>
+                    <column>18</column>
                     <message>cvc-type.3.1.3: The value '' of element 'type' is not valid.</message>
                   </error>
                   <error>
                     <line>5</line>
-                    <column>19</column>
+                    <column>17</column>
                     <message>cvc-pattern-valid: Value '' is not facet-valid with respect to pattern '([2][4-9]|[3-9][0-9])[A-Z]{{2}}[A-Z0-9]{{12}}[A-E][0-9]' for type 'UK_MRNType'.</message>
                   </error>
                   <error>
                     <line>5</line>
-                    <column>19</column>
+                    <column>17</column>
                     <message>cvc-type.3.1.3: The value '' of element 'MRN' is not valid.</message>
                   </error>
                   <error>
                     <line>6</line>
-                    <column>34</column>
+                    <column>32</column>
                     <message>cvc-enumeration-valid: Value '' is not facet-valid with respect to enumeration '[0, 1]'. It must be a value from the enumeration.</message>
                   </error>
                   <error>
                     <line>6</line>
-                    <column>34</column>
+                    <column>32</column>
                     <message>cvc-type.3.1.3: The value '' of element 'discrepanciesExist' is not valid.</message>
                   </error>
                   <error>
                     <line>7</line>
-                    <column>30</column>
+                    <column>28</column>
                     <message>cvc-enumeration-valid: Value '' is not facet-valid with respect to enumeration '[0, 1]'. It must be a value from the enumeration.</message>
                   </error>
                   <error>
                     <line>7</line>
-                    <column>30</column>
+                    <column>28</column>
                     <message>cvc-type.3.1.3: The value '' of element 'splitIndicator' is not valid.</message>
                   </error>
                   <error>
-                    <line>10</line>
-                    <column>31</column>
-                    <message>cvc-pattern-valid: Value '' is not facet-valid with respect to pattern '[A-Z]{{2}}[A-Z0-9]{{6}}' for type 'UK_ReferenceNumberType'.</message>
+                    <line>13</line>
+                    <column>57</column>
+                    <message>cvc-pattern-valid: Value 'glc' is not facet-valid with respect to pattern '([a-zA-Z]{{2}})([a-zA-Z0-9])([a-zA-Z0-9])([a-zA-Z0-9]+)' for type 'UK_GLCType'.</message>
                   </error>
                   <error>
-                    <line>10</line>
-                    <column>31</column>
-                    <message>cvc-type.3.1.3: The value '' of element 'referenceNumber' is not valid.</message>
+                    <line>13</line>
+                    <column>57</column>
+                    <message>cvc-type.3.1.3: The value 'glc' of element 'goodsLocationCode' is not valid.</message>
                   </error>
                 </errors>
               </errorResponse>
@@ -903,8 +1001,43 @@ class SubmissionControllerITSpec extends BaseISpec:
         "when the request contains a valid XML body that passes AES IE507 request schema validation" - {
 
           "due to an unexpected error encountered when saving the message to MongoDB" in new Setup {
-
             val requestXml: Elem = aesIE507MessageNoOptionalsXml
+
+            val mongoAesIE507Message: MongoAesIE507Message =
+              MongoAesIE507Message(
+                submissionId = SubmissionId(id2),
+                eoriNumber = EoriNumber(eori),
+                createdAt = instant,
+                updatedAt = instant,
+                exportOperation = ExportOperation(
+                  exportOperationType = ExportOperationType.Cancel,
+                  mrn = Mrn("26GB0000X6524786A9"),
+                  discrepanciesExist = DiscrepanciesExist(false),
+                  splitIndicator = SplitIndicator(true)
+                ),
+                goodsShipment = GoodsShipment(
+                  consignment = Consignment(
+                    modeOfTransportAtTheBorder = None,
+                    referenceNumberUCR = ReferenceNumberUcr("6GB536187624189-S458"),
+                    parentUcrId = None,
+                    transportEquipment = None,
+                    locationOfGoods = LocationOfGoods(goodsLocationCode = glc),
+                    activeBorderTransportMeans = None,
+                    transportDocument = None
+                  ),
+                  goodsItem = None
+                ),
+                metadata = NonEmptyList.one(
+                  NotificationEvent(
+                    correlationId = correlationId,
+                    dateCreated = instant,
+                    dateUpdated = instant,
+                    isPending = true,
+                    status = NotificationEventStatus.Awaiting,
+                    errors = None
+                  )
+                )
+              )
 
             stubFor(
               post(urlEqualTo("/auth/authorise"))
@@ -918,13 +1051,7 @@ class SubmissionControllerITSpec extends BaseISpec:
 
             val aesIE507Repository: AesIE507Repository = mock[AesIE507Repository]
 
-            when(
-              aesIE507Repository.submit(
-                mongoAesIE507Message2.copy(exportOperation =
-                  mongoAesIE507Message2.exportOperation.copy(exportOperationType = ExportOperationType.Cancel)
-                )
-              )
-            )
+            when(aesIE507Repository.submit(mongoAesIE507Message))
               .thenReturn(
                 MongoError
                   .UnexpectedError(
@@ -1062,14 +1189,15 @@ class SubmissionControllerITSpec extends BaseISpec:
                   <submissionId>6fb33641-6dc7-4a4f-adef-06238c13a317</submissionId>
                   <mrn>mrn</mrn>
                   <ducr>referenceNumberUcr</ducr>
-                  <officeOfExitCode>referenceNumber</officeOfExitCode>
+                  <glc>{glc.value}</glc>
                   <updatedAt>2026-08-03T00:00:00</updatedAt>
                   <status>0</status>
                 </Submission>
                 <Submission>
                   <submissionId>4b10d823-4585-4f1e-bea5-d4bbe4605d6e</submissionId>
-                  <mrn>26GB0000X6524786A9</mrn>
-                  <officeOfExitCode>IEARK100</officeOfExitCode>
+                  <mrn>mrn</mrn>
+                  <ducr>referenceNumberUcr</ducr>
+                  <glc>{glc.value}</glc>
                   <updatedAt>2026-08-03T00:00:00</updatedAt>
                   <status>0</status>
                 </Submission>
@@ -1203,9 +1331,6 @@ class SubmissionControllerITSpec extends BaseISpec:
                   <discrepanciesExist>0</discrepanciesExist>
                   <splitIndicator>1</splitIndicator>
                 </ExportOperation>
-                <CustomsOfficeOfExitActual>
-                  <referenceNumber>referenceNumber</referenceNumber>
-                </CustomsOfficeOfExitActual>
                 <GoodsShipment>
                   <Consignment>
                     <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -1225,11 +1350,7 @@ class SubmissionControllerITSpec extends BaseISpec:
                       </GoodsReference>
                     </TransportEquipment>
                     <LocationOfGoods>
-                      <typeOfLocation>typeOfLocation</typeOfLocation>
-                      <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
-                      <authorisationNumber>authorisationNumber</authorisationNumber>
-                      <additionalIdentifier>additionalIdentifier</additionalIdentifier>
-                      <UNLocode>unLocode</UNLocode>
+                      <goodsLocationCode>{glc.value}</goodsLocationCode>
                     </LocationOfGoods>
                     <ActiveBorderTransportMeans>
                       <typeOfIdentification>typeOfIdentification</typeOfIdentification>
@@ -1416,11 +1537,9 @@ class SubmissionControllerITSpec extends BaseISpec:
                           </GoodsReference>
                         </TransportEquipment>
                         <LocationOfGoods>
-                          <typeOfLocation>typeOfLocation</typeOfLocation>
-                          <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
-                          <authorisationNumber>authorisationNumber</authorisationNumber>
-                          <additionalIdentifier>additionalIdentifier</additionalIdentifier>
-                          <UNLocode>unLocode</UNLocode>
+                          <typeOfLocation>{typeOfLocation.value}</typeOfLocation>
+                          <qualifierOfIdentification>{qualifierOfIdentification.value}</qualifierOfIdentification>
+                          <UNLocode>{unLocode.value}</UNLocode>
                         </LocationOfGoods>
                         <ActiveBorderTransportMeans>
                           <typeOfIdentification>typeOfIdentification</typeOfIdentification>

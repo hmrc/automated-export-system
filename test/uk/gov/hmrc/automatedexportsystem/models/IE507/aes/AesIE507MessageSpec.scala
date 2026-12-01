@@ -37,18 +37,13 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
     object ValidAesIE507Xml:
       val allFields: Elem =
         <Message>
-          <submissionId>
-            {TestData.id}
-          </submissionId>
+          <submissionId>{TestData.id}</submissionId>
           <ExportOperation>
             <type>1</type>
             <MRN>mrn</MRN>
             <discrepanciesExist>1</discrepanciesExist>
             <splitIndicator>1</splitIndicator>
           </ExportOperation>
-          <CustomsOfficeOfExitActual>
-            <referenceNumber>referenceNumber</referenceNumber>
-          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -81,11 +76,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                 </GoodsReference>
               </TransportEquipment>
               <LocationOfGoods>
-                <typeOfLocation>typeOfLocation</typeOfLocation>
-                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
-                <authorisationNumber>authorisationNumber</authorisationNumber>
-                <additionalIdentifier>additionalIdentifier</additionalIdentifier>
-                <UNLocode>unLocode</UNLocode>
+                <goodsLocationCode>glc</goodsLocationCode>
               </LocationOfGoods>
               <ActiveBorderTransportMeans>
                 <typeOfIdentification>typeOfIdentification</typeOfIdentification>
@@ -159,9 +150,6 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             <discrepanciesExist>1</discrepanciesExist>
             <splitIndicator>1</splitIndicator>
           </ExportOperation>
-          <CustomsOfficeOfExitActual>
-            <referenceNumber>referenceNumber</referenceNumber>
-          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
@@ -174,8 +162,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                 <GoodsReference></GoodsReference>
               </TransportEquipment>
               <LocationOfGoods>
-                <typeOfLocation>typeOfLocation</typeOfLocation>
-                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
+                <goodsLocationCode>glc</goodsLocationCode>
               </LocationOfGoods>
               <ActiveBorderTransportMeans></ActiveBorderTransportMeans>
               <TransportDocument></TransportDocument>
@@ -213,31 +200,14 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             <discrepanciesExist>1</discrepanciesExist>
             <splitIndicator>1</splitIndicator>
           </ExportOperation>
-          <CustomsOfficeOfExitActual>
-            <referenceNumber>referenceNumber</referenceNumber>
-          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
               <LocationOfGoods>
-                <typeOfLocation>typeOfLocation</typeOfLocation>
-                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
+                <goodsLocationCode>glc</goodsLocationCode>
               </LocationOfGoods>
             </Consignment>
           </GoodsShipment>
-        </Message>
-
-      val noGoodsShipment: Elem =
-        <Message>
-          <ExportOperation>
-            <type>1</type>
-            <MRN>mrn</MRN>
-            <discrepanciesExist>1</discrepanciesExist>
-            <splitIndicator>1</splitIndicator>
-          </ExportOperation>
-          <CustomsOfficeOfExitActual>
-            <referenceNumber>referenceNumber</referenceNumber>
-          </CustomsOfficeOfExitActual>
         </Message>
     end ValidAesIE507Xml
 
@@ -286,9 +256,6 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             <discrepanciesExist>2</discrepanciesExist>
             <splitIndicator>-1</splitIndicator>
           </ExportOperation>
-          <CustomsOfficeOfExitActual>
-            <referenceNumber>referenceNumber</referenceNumber>
-          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <modeOfTransportAtTheBorder>two</modeOfTransportAtTheBorder>
@@ -321,11 +288,6 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                 </GoodsReference>
               </TransportEquipment>
               <LocationOfGoods>
-                <typeOfLocation>typeOfLocation</typeOfLocation>
-                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
-                <authorisationNumber>authorisationNumber</authorisationNumber>
-                <additionalIdentifier>additionalIdentifier</additionalIdentifier>
-                <UNLocode>unLocode</UNLocode>
               </LocationOfGoods>
               <ActiveBorderTransportMeans>
                 <typeOfIdentification>typeOfIdentification</typeOfIdentification>
@@ -459,7 +421,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                   )
                 ),
                 locationOfGoods = LocationOfGoods(
-                  glc = GoodsLocationCode("glc")
+                  goodsLocationCode = GoodsLocationCode("glc")
                 ),
                 activeBorderTransportMeans = Some(
                   ActiveBorderTransportMeans(
@@ -608,7 +570,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                   )
                 ),
                 locationOfGoods = LocationOfGoods(
-                  glc = GoodsLocationCode("glc")
+                  goodsLocationCode = GoodsLocationCode("glc")
                 ),
                 activeBorderTransportMeans = Some(
                   ActiveBorderTransportMeans(
@@ -715,7 +677,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                 parentUcrId = None,
                 transportEquipment = None,
                 locationOfGoods = LocationOfGoods(
-                  glc = GoodsLocationCode("glc")
+                  goodsLocationCode = GoodsLocationCode("glc")
                 ),
                 activeBorderTransportMeans = None,
                 transportDocument = None
@@ -741,10 +703,8 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             XmlReaderError.Missing("/ExportOperation/MRN"),
             XmlReaderError.Missing("/ExportOperation/discrepanciesExist"),
             XmlReaderError.Missing("/ExportOperation/splitIndicator"),
-            XmlReaderError.Missing("/CustomsOfficeOfExitActual/referenceNumber"),
             XmlReaderError.Missing("/GoodsShipment/Consignment/referenceNumberUCR"),
-            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/typeOfLocation"),
-            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/qualifierOfIdentification"),
+            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/goodsLocationCode"),
             XmlReaderError.Missing("/GoodsShipment/GoodsItem/[0]/Commodity/GoodsMeasure")
           )
 
@@ -759,7 +719,6 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
         val errors: NonEmptyList[XmlReaderError] =
           NonEmptyList.of(
             XmlReaderError.Missing("/ExportOperation"),
-            XmlReaderError.Missing("/CustomsOfficeOfExitActual"),
             XmlReaderError.Missing("/GoodsShipment/Consignment/referenceNumberUCR"),
             XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods"),
             XmlReaderError.Missing("/GoodsShipment/GoodsItem/[0]/Commodity")
@@ -776,7 +735,6 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
         val errors: NonEmptyList[XmlReaderError] =
           NonEmptyList.of(
             XmlReaderError.Missing("/ExportOperation"),
-            XmlReaderError.Missing("/CustomsOfficeOfExitActual"),
             XmlReaderError.Missing("/GoodsShipment/Consignment")
           )
 
@@ -813,6 +771,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
               "/GoodsShipment/Consignment/TransportEquipment/[1]/GoodsReference/[0]/declarationGoodsItemNumber",
               "Failed to parse 'two' to Int"
             ),
+            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/goodsLocationCode"),
             XmlReaderError.ParseError("/GoodsShipment/Consignment/TransportDocument/[0]/sequenceNumber", "Failed to parse 'one' to Int"),
             XmlReaderError.ParseError("/GoodsShipment/Consignment/TransportDocument/[1]/sequenceNumber", "Failed to parse 'two' to Int"),
             XmlReaderError.ParseError("/GoodsShipment/GoodsItem/[0]/declarationGoodsItemNumber", "Failed to parse 'one' to Int"),

@@ -115,7 +115,7 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               )
             ),
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
             activeBorderTransportMeans = Some(
               ActiveBorderTransportMeans(
@@ -266,7 +266,7 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               )
             ),
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
             activeBorderTransportMeans = Some(
               ActiveBorderTransportMeans(
@@ -372,7 +372,7 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
             parentUcrId = None,
             transportEquipment = None,
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
             activeBorderTransportMeans = None,
             transportDocument = None
@@ -435,7 +435,7 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
             parentUcrId = None,
             transportEquipment = None,
             locationOfGoods = LocationOfGoods(
-              glc = GoodsLocationCode("glc")
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
             activeBorderTransportMeans = None,
             transportDocument = None
@@ -471,9 +471,6 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               <discrepanciesExist>1</discrepanciesExist>
               <splitIndicator>1</splitIndicator>
             </ExportOperation>
-            <CustomsOfficeOfExitActual>
-              <referenceNumber>referenceNumber</referenceNumber>
-            </CustomsOfficeOfExitActual>
             <GoodsShipment>
               <Consignment>
                 <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -506,11 +503,7 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
                   </GoodsReference>
                 </TransportEquipment>
                 <LocationOfGoods>
-                  <typeOfLocation>typeOfLocation</typeOfLocation>
-                  <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
-                  <authorisationNumber>authorisationNumber</authorisationNumber>
-                  <additionalIdentifier>additionalIdentifier</additionalIdentifier>
-                  <UNLocode>unLocode</UNLocode>
+                  <goodsLocationCode>glc</goodsLocationCode>
                 </LocationOfGoods>
                 <ActiveBorderTransportMeans>
                   <typeOfIdentification>typeOfIdentification</typeOfIdentification>
@@ -608,9 +601,6 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               <discrepanciesExist>1</discrepanciesExist>
               <splitIndicator>1</splitIndicator>
             </ExportOperation>
-            <CustomsOfficeOfExitActual>
-              <referenceNumber>referenceNumber</referenceNumber>
-            </CustomsOfficeOfExitActual>
             <GoodsShipment>
               <Consignment>
                 <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
@@ -623,8 +613,7 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
                   <GoodsReference></GoodsReference>
                 </TransportEquipment>
                 <LocationOfGoods>
-                  <typeOfLocation>typeOfLocation</typeOfLocation>
-                  <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
+                  <goodsLocationCode>glc</goodsLocationCode>
                 </LocationOfGoods>
                 <ActiveBorderTransportMeans></ActiveBorderTransportMeans>
                 <TransportDocument></TransportDocument>
@@ -672,15 +661,11 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               <discrepanciesExist>1</discrepanciesExist>
               <splitIndicator>1</splitIndicator>
             </ExportOperation>
-            <CustomsOfficeOfExitActual>
-              <referenceNumber>referenceNumber</referenceNumber>
-            </CustomsOfficeOfExitActual>
             <GoodsShipment>
               <Consignment>
                 <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
                 <LocationOfGoods>
-                  <typeOfLocation>typeOfLocation</typeOfLocation>
-                  <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
+                  <goodsLocationCode>glc</goodsLocationCode>
                 </LocationOfGoods>
               </Consignment>
             </GoodsShipment>
