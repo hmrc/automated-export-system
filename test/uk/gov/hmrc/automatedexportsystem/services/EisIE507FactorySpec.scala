@@ -21,7 +21,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatestplus.mockito.MockitoSugar
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
-import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.{EisIE507Body, EisIE507Header, EisIE507Message, MessageIdentification}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.{EisIE507Body, EisIE507Header, EisIE507Message}
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisIE507Request, EisIE507RequestHeaders}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
 
@@ -38,11 +38,31 @@ class EisIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = None
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
+        )
       )
+
+    val customsOfficeOfExitActual: CustomsOfficeOfExitActual = CustomsOfficeOfExitActual(
+      referenceNumber = ReferenceNumber("referenceNumber")
+    )
+
+    val typeOfLocation = TypeOfLocation("typeOfLocation")
+    val qualifierOfIdentification: QualifierOfIdentification =
+      QualifierOfIdentification("qualifierOfIdentification")
+    val unLocode: UnLocode = UnLocode("unLocode")
+
+    val glcSplit: (TypeOfLocation, QualifierOfIdentification, UnLocode) =
+      (typeOfLocation, qualifierOfIdentification, unLocode)
 
     val instant:       Instant       = Instant.parse("2026-08-24T00:00:00.000Z")
     val eoriNumber:    EoriNumber    = EoriNumber("eoriNumber")
@@ -88,13 +108,32 @@ class EisIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                   customsOfficeOfExitActual = CustomsOfficeOfExitActual(
                     referenceNumber = ReferenceNumber("referenceNumber")
                   ),
-                  goodsShipment = None
+                  goodsShipment = GoodsShipmentEis(
+                    consignment = ConsignmentEis(
+                      modeOfTransportAtTheBorder = None,
+                      referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                      parentUcrId = None,
+                      transportEquipment = None,
+                      locationOfGoods = LocationOfGoodsEis(
+                        typeOfLocation = TypeOfLocation("typeOfLocation"),
+                        qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
+                        authorisationNumber = None,
+                        additionalIdentifier = None,
+                        unLocode = Some(UnLocode("unLocode"))
+                      ),
+                      activeBorderTransportMeans = None,
+                      transportDocument = None
+                    ),
+                    goodsItem = None
+                  )
                 )
               )
             )
 
           val result: EisIE507Request = eisIE507Factory.request(
             TestData.aesIE507Message,
+            TestData.customsOfficeOfExitActual,
+            TestData.glcSplit,
             TestData.eoriNumber,
             TestData.authorizationHeader,
             TestData.correlationId
@@ -127,13 +166,32 @@ class EisIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                   customsOfficeOfExitActual = CustomsOfficeOfExitActual(
                     referenceNumber = ReferenceNumber("referenceNumber")
                   ),
-                  goodsShipment = None
+                  goodsShipment = GoodsShipmentEis(
+                    consignment = ConsignmentEis(
+                      modeOfTransportAtTheBorder = None,
+                      referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                      parentUcrId = None,
+                      transportEquipment = None,
+                      locationOfGoods = LocationOfGoodsEis(
+                        typeOfLocation = TypeOfLocation("typeOfLocation"),
+                        qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
+                        authorisationNumber = None,
+                        additionalIdentifier = None,
+                        unLocode = Some(UnLocode("unLocode"))
+                      ),
+                      activeBorderTransportMeans = None,
+                      transportDocument = None
+                    ),
+                    goodsItem = None
+                  )
                 )
               )
             )
 
           val result: EisIE507Request = eisIE507Factory.request(
             TestData.aesIE507Message,
+            TestData.customsOfficeOfExitActual,
+            TestData.glcSplit,
             TestData.eoriNumber,
             TestData.authorizationHeader,
             TestData.correlationId

@@ -20,8 +20,7 @@ import helpers.XmlOps
 import org.scalatest.freespec.AnyFreeSpecLike
 import org.scalatest.matchers.should.Matchers
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.SubmissionId
-import uk.gov.hmrc.automatedexportsystem.models.notification.NotificationEventStatus.{Accepted, Awaiting}
+import uk.gov.hmrc.automatedexportsystem.models.notification.NotificationEventStatus.Awaiting
 import uk.gov.hmrc.automatedexportsystem.xml.RootedXmlWriter.toXmlRoot
 
 import java.time.LocalDateTime
@@ -38,24 +37,14 @@ class SubmissionSummaryListSpec extends AnyFreeSpecLike, Matchers:
       SubmissionSummary(
         submissionId = SubmissionId(id),
         mrn = Mrn("mrn"),
-        ducr = Some(ReferenceNumberUcr("referenceNumberUcr")),
-        officeOfExitCode = ReferenceNumber("referenceNumber"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr"),
+        glc = GoodsLocationCode("glc"),
         updatedAt = dateTime,
         status = Awaiting
       )
 
-    val submissionSummaryNoDucr: SubmissionSummary =
-      SubmissionSummary(
-        submissionId = SubmissionId(id),
-        mrn = Mrn("mrn"),
-        ducr = None,
-        officeOfExitCode = ReferenceNumber("referenceNumber"),
-        updatedAt = dateTime,
-        status = Accepted
-      )
-
     val submissionSummaryList: SubmissionSummaryList =
-      SubmissionSummaryList(List(submissionSummary, submissionSummaryNoDucr))
+      SubmissionSummaryList(List(submissionSummary))
 
     val submissionSummaryListEmpty: SubmissionSummaryList = SubmissionSummaryList(Nil)
 
@@ -75,19 +64,6 @@ class SubmissionSummaryListSpec extends AnyFreeSpecLike, Matchers:
             </Submission>
 
         XmlOps.normalize(TestData.submissionSummary.toXmlRoot) shouldBe XmlOps.normalize(xml)
-      }
-
-      "when the ducr is not present" in {
-        val xml: Elem =
-          <Submission>
-              <submissionId>{TestData.id}</submissionId>
-              <mrn>mrn</mrn>
-              <officeOfExitCode>referenceNumber</officeOfExitCode>
-              <updatedAt>2026-07-31T00:00:00</updatedAt>
-              <status>1</status>
-            </Submission>
-
-        XmlOps.normalize(TestData.submissionSummaryNoDucr.toXmlRoot) shouldBe XmlOps.normalize(xml)
       }
     }
   }

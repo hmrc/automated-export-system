@@ -16,20 +16,11 @@
 
 package uk.gov.hmrc.automatedexportsystem.models.IE507
 
-import cats.implicits.catsSyntaxTuple5Semigroupal
 import play.api.libs.json.{Format, Json}
 import uk.gov.hmrc.automatedexportsystem.xml.XmlWriter.toXml
 import uk.gov.hmrc.automatedexportsystem.xml.{XmlPath, XmlReader, XmlRootTag, XmlWriter}
 
-import scala.xml.NodeSeq
-
-final case class LocationOfGoods(
-  typeOfLocation:            TypeOfLocation,
-  qualifierOfIdentification: QualifierOfIdentification,
-  authorisationNumber:       Option[AuthorisationNumber],
-  additionalIdentifier:      Option[AdditionalIdentifier],
-  unLocode:                  Option[UnLocode]
-)
+final case class LocationOfGoods(glc: GoodsLocationCode)
 
 object LocationOfGoods:
   given mongoFormat: Format[LocationOfGoods] = Json.format[LocationOfGoods]
@@ -37,23 +28,11 @@ object LocationOfGoods:
   given locationOfGoodsTag: XmlRootTag[LocationOfGoods] = XmlRootTag("LocationOfGoods")
 
   given locationOfGoodsXmlWriter: XmlWriter[LocationOfGoods] =
-    (o, label) =>
-      val children: NodeSeq =
-        o.typeOfLocation.toXml("typeOfLocation")
-          ++ o.qualifierOfIdentification.toXml("qualifierOfIdentification")
-          ++ o.authorisationNumber.toXml("authorisationNumber")
-          ++ o.additionalIdentifier.toXml("additionalIdentifier")
-          ++ o.unLocode.toXml("UNLocode")
-
-      XmlWriter.elem(label, children)
+    (o, label) => XmlWriter.elem(label, o.glc.toXml("glc"))
 
   given locationOfGoodsXmlReader: XmlReader[LocationOfGoods] =
     XmlReader.nonEmptyReader { (xml, path) =>
-      (
-        (XmlPath \ "typeOfLocation").read[TypeOfLocation](xml, path),
-        (XmlPath \ "qualifierOfIdentification").read[QualifierOfIdentification](xml, path),
-        (XmlPath \ "authorisationNumber").read[Option[AuthorisationNumber]](xml, path),
-        (XmlPath \ "additionalIdentifier").read[Option[AdditionalIdentifier]](xml, path),
-        (XmlPath \ "UNLocode").read[Option[UnLocode]](xml, path)
-      ).mapN(LocationOfGoods.apply)
+      (XmlPath \ "glc")
+        .read[GoodsLocationCode](xml, path)
+        .map(LocationOfGoods.apply)
     }

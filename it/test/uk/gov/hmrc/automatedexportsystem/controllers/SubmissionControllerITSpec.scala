@@ -34,7 +34,6 @@ import uk.gov.hmrc.automatedexportsystem.connectors.EisConnector
 import uk.gov.hmrc.automatedexportsystem.errors.{ConnectorError, MongoError}
 import uk.gov.hmrc.automatedexportsystem.helpers.BaseISpec
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.SubmissionId
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request}
 import uk.gov.hmrc.automatedexportsystem.models.http.{CustomHeaderNames, HttpHeader}
 import uk.gov.hmrc.automatedexportsystem.models.mongo.SingleUpdateStatus
@@ -101,83 +100,74 @@ class SubmissionControllerITSpec extends BaseISpec:
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = Some(
-          GoodsShipment(
-            consignment = Consignment(
-              modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
-              referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-              parentUcrId = Some(ParentUcrId("parentUcrId")),
-              transportEquipment = Some(
-                NonEmptyList.one(
-                  TransportEquipment(
-                    sequenceNumber = Some(SequenceNumber(1)),
-                    containerIdentificationNumber = Some(ContainerIdentificationNumber("1")),
-                    numberOfSeals = Some(NumberOfSeals(1)),
-                    seal = Some(
-                      NonEmptyList.one(
-                        Seal(
-                          sequenceNumber = Some(SequenceNumber(1)),
-                          sealIdentifier = Some(SealIdentifier("sealIdentifier"))
-                        )
-                      )
-                    ),
-                    goodsReference = Some(
-                      NonEmptyList.one(
-                        GoodsReference(
-                          sequenceNumber = Some(SequenceNumber(1)),
-                          declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1))
-                        )
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = Some(ParentUcrId("parentUcrId")),
+            transportEquipment = Some(
+              NonEmptyList.one(
+                TransportEquipment(
+                  sequenceNumber = Some(SequenceNumber(1)),
+                  containerIdentificationNumber = Some(ContainerIdentificationNumber("1")),
+                  numberOfSeals = Some(NumberOfSeals(1)),
+                  seal = Some(
+                    NonEmptyList.one(
+                      Seal(
+                        sequenceNumber = Some(SequenceNumber(1)),
+                        sealIdentifier = Some(SealIdentifier("sealIdentifier"))
                       )
                     )
-                  )
-                )
-              ),
-              locationOfGoods = LocationOfGoods(
-                typeOfLocation = TypeOfLocation("typeOfLocation"),
-                qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
-                authorisationNumber = Some(AuthorisationNumber("authorisationNumber")),
-                additionalIdentifier = Some(AdditionalIdentifier("additionalIdentifier")),
-                unLocode = Some(UnLocode("unLocode"))
-              ),
-              activeBorderTransportMeans = Some(
-                ActiveBorderTransportMeans(
-                  typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
-                  identificationNumber = Some(IdentificationNumber("identificationNumber")),
-                  nationality = Some(Nationality("nationality"))
-                )
-              ),
-              transportDocument = Some(
-                NonEmptyList.one(
-                  TransportDocument(
-                    sequenceNumber = Some(SequenceNumber(1)),
-                    transportDocumentType = Some(TransportDocumentType("ABC1")),
-                    referenceNumber = Some(ReferenceNumber("referenceNumber"))
+                  ),
+                  goodsReference = Some(
+                    NonEmptyList.one(
+                      GoodsReference(
+                        sequenceNumber = Some(SequenceNumber(1)),
+                        declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1))
+                      )
+                    )
                   )
                 )
               )
             ),
-            goodsItem = Some(
+            locationOfGoods = LocationOfGoods(
+              glc = GoodsLocationCode("glc")
+            ),
+            activeBorderTransportMeans = Some(
+              ActiveBorderTransportMeans(
+                typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
+                identificationNumber = Some(IdentificationNumber("identificationNumber")),
+                nationality = Some(Nationality("nationality"))
+              )
+            ),
+            transportDocument = Some(
               NonEmptyList.one(
-                GoodsItem(
-                  referenceNumberUcr = Some(ReferenceNumberUcr("ducr")),
-                  declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1)),
-                  commodity = Commodity(
-                    goodsMeasure = GoodsMeasure(
-                      grossMass = GrossMass(100.55),
-                      netMass = NetMass(80.45)
-                    )
-                  ),
-                  packaging = Some(
-                    NonEmptyList.one(
-                      Packaging(
-                        sequenceNumber = Some(SequenceNumber(1)),
-                        typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
-                        numberOfPackages = Some(NumberOfPackages(1)),
-                        shippingMarks = Some(ShippingMarks("shippingMarks"))
-                      )
+                TransportDocument(
+                  sequenceNumber = Some(SequenceNumber(1)),
+                  transportDocumentType = Some(TransportDocumentType("ABC1")),
+                  referenceNumber = Some(ReferenceNumber("referenceNumber"))
+                )
+              )
+            )
+          ),
+          goodsItem = Some(
+            NonEmptyList.one(
+              GoodsItem(
+                referenceNumberUcr = Some(ReferenceNumberUcr("ducr")),
+                declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1)),
+                commodity = Commodity(
+                  goodsMeasure = GoodsMeasure(
+                    grossMass = GrossMass(100.55),
+                    netMass = NetMass(80.45)
+                  )
+                ),
+                packaging = Some(
+                  NonEmptyList.one(
+                    Packaging(
+                      sequenceNumber = Some(SequenceNumber(1)),
+                      typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
+                      numberOfPackages = Some(NumberOfPackages(1)),
+                      shippingMarks = Some(ShippingMarks("shippingMarks"))
                     )
                   )
                 )
@@ -209,10 +199,18 @@ class SubmissionControllerITSpec extends BaseISpec:
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("IEARK100")
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
         ),
-        goodsShipment = None,
         metadata = NonEmptyList.one(
           NotificationEvent(
             correlationId = correlationId,
@@ -229,8 +227,8 @@ class SubmissionControllerITSpec extends BaseISpec:
       SubmissionSummary(
         submissionId = SubmissionId(id1),
         mrn = Mrn("mrn"),
-        ducr = Some(ReferenceNumberUcr("referenceNumberUcr")),
-        officeOfExitCode = ReferenceNumber("referenceNumber"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr"),
+        glc = GoodsLocationCode("glc"),
         updatedAt = dateTime,
         status = NotificationEventStatus.Awaiting
       )
@@ -239,8 +237,8 @@ class SubmissionControllerITSpec extends BaseISpec:
       SubmissionSummary(
         submissionId = SubmissionId(id2),
         mrn = Mrn("mrn"),
-        ducr = None,
-        officeOfExitCode = ReferenceNumber("referenceNumber"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr"),
+        glc = GoodsLocationCode("glc"),
         updatedAt = dateTime,
         status = NotificationEventStatus.Awaiting
       )

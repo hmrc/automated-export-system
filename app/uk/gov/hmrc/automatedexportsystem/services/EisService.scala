@@ -20,8 +20,9 @@ import cats.data.EitherT
 import uk.gov.hmrc.automatedexportsystem.config.AppConfig
 import uk.gov.hmrc.automatedexportsystem.connectors.EisConnector
 import uk.gov.hmrc.automatedexportsystem.errors.EisServiceError
-import uk.gov.hmrc.automatedexportsystem.models.IE507.{CorrelationId, EoriNumber}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
+import uk.gov.hmrc.automatedexportsystem.models.codelists.GlcLocationCode
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
 import uk.gov.hmrc.http.HeaderCarrier
@@ -31,9 +32,10 @@ import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class EisService @Inject() (
-  eisConnector:    EisConnector,
-  eisIE507Factory: EisIE507Factory,
-  appConfig:       AppConfig
+  eisConnector:       EisConnector,
+  eisIE507Factory:    EisIE507Factory,
+  glcCodeListService: GlcCodeListService,
+  appConfig:          AppConfig
 )(using protected val ec: ExecutionContext):
   def submitMessage(
     aesIE507Message: AesIE507Message,
@@ -45,23 +47,61 @@ class EisService @Inject() (
     val authorization: HttpHeader.Authorization =
       HttpHeader.Authorization(s"Bearer $eisToken")
 
-    val eisIE507Request: EisIE507Request =
-      eisIE507Factory.request(
-        aesIE507Message,
-        eoriNumber,
-        authorization,
-        correlationId
+    val glc: GoodsLocationCode = aesIE507Message.goodsShipment.consignment.locationOfGoods.glc
+
+    val eisIE507Request: EitherT[Future, EisServiceError, EisIE507Request] =
+      EitherT.fromEither[Future](
+        splitGlc(glc)
+          .map(glcSplit =>
+            eisIE507Factory.request(
+              aesIE507Message,
+              getCustomsOfficeOfExitActual(glc),
+              glcSplit,
+              eoriNumber,
+              authorization,
+              correlationId
+            )
+          )
       )
 
-    eisConnector
-      .submitMessage(eisIE507Request)
-      .leftMap(_ =>
-        val context: String =
-          Seq(
-            Some(s"EORI: ${eoriNumber.value}"),
-            aesIE507Message.submissionId.map(submissionId => s"submissionId: ${submissionId.value}")
-          ).flatten.mkString(", ")
-
-        EisServiceError.SubmissionFailedError(s"Failed to submit IE507 message to EIS. $context")
+    eisIE507Request
+      .flatMap(request =>
+        eisConnector
+          .submitMessage(request)
+          .leftMap(_ =>
+            EisServiceError.SubmissionFailedError(
+              s"Failed to submit IE507 message to EIS. " +
+                s"${getContext(eoriNumber, aesIE507Message.submissionId)}"
+            )
+          )
       )
+  end submitMessage
+
+  private def getContext(eoriNumber: EoriNumber, submissionId: Option[SubmissionId]): String =
+    Seq(
+      Some(s"EORI: ${eoriNumber.value}"),
+      submissionId.map(submissionId => s"submissionId: ${submissionId.value}")
+    ).flatten.mkString(", ")
+
+  private def splitGlc(
+    glc: GoodsLocationCode
+  ): Either[EisServiceError, (TypeOfLocation, QualifierOfIdentification, UnLocode)] =
+    glc.value match
+      case GoodsLocationCode.regex(_, typeOfLocation, qualifierOfIdentification, unLocode) =>
+        Right(
+          (
+            TypeOfLocation(typeOfLocation),
+            QualifierOfIdentification(qualifierOfIdentification),
+            UnLocode(unLocode)
+          )
+        )
+      case _ => Left(EisServiceError.GlcWrongPattern)
+
+  private def getCustomsOfficeOfExitActual(glc: GoodsLocationCode): CustomsOfficeOfExitActual =
+    glcCodeListService
+      .getEntryByCode(GlcLocationCode(glc.value))
+      .map(entry => CustomsOfficeOfExitActual(ReferenceNumber(entry.officeOfExit.value)))
+      .getOrElse(
+        CustomsOfficeOfExitActual.BelfastMaritime
+      ) // TODO AES-1256-1257: what do we do here? return error or keep default value like currently?
 end EisService
