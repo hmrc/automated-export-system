@@ -47,7 +47,7 @@ class EisService @Inject() (
     val authorization: HttpHeader.Authorization =
       HttpHeader.Authorization(s"Bearer $eisToken")
 
-    val glc: GoodsLocationCode = aesIE507Message.goodsShipment.consignment.locationOfGoods.glc
+    val glc: GoodsLocationCode = aesIE507Message.goodsShipment.consignment.locationOfGoods.goodsLocationCode
 
     val eisIE507Request: EitherT[Future, EisServiceError, EisIE507Request] =
       EitherT.fromEither[Future](

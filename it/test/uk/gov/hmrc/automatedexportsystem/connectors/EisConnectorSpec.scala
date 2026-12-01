@@ -17,26 +17,25 @@
 package uk.gov.hmrc.automatedexportsystem.connectors
 
 import cats.data.NonEmptyList
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.classic.{Level, Logger as LogbackLogger}
+import ch.qos.logback.core.read.ListAppender
 import com.github.tomakehurst.wiremock.client.MappingBuilder
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatest.time.SpanSugar.convertIntToGrainOfTime
+import org.slf4j.LoggerFactory
 import play.api.test.Helpers
 import uk.gov.hmrc.automatedexportsystem.errors.{ConnectorError, ResponseCode, XmlReaderError}
 import uk.gov.hmrc.automatedexportsystem.helpers.BaseISpec
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.*
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request, EisIE507RequestHeaders, SourceFaultDetail}
 import uk.gov.hmrc.automatedexportsystem.models.http.{CustomHeaderNames, HttpHeader}
 import uk.gov.hmrc.http.HeaderCarrier
-import ch.qos.logback.classic.{Level, Logger as LogbackLogger}
-import ch.qos.logback.classic.spi.ILoggingEvent
-import ch.qos.logback.core.read.ListAppender
-import org.slf4j.LoggerFactory
-import scala.jdk.CollectionConverters.*
 
 import java.time.{Clock, Instant, LocalDateTime, ZoneOffset}
+import scala.jdk.CollectionConverters.*
 import scala.xml.Elem
 
 class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
@@ -51,29 +50,6 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
     val correlationIdHeader: HttpHeader.CorrelationId = HttpHeader.CorrelationId(correlationId.value)
     val authorizationHeader: HttpHeader.Authorization = HttpHeader.Authorization(bearerToken)
     val dateHeader:          HttpHeader.Date          = HttpHeader.Date(rfc1123DateTime)
-
-    val aesIE507Message: AesIE507Message =
-      AesIE507Message(
-        submissionId = None,
-        exportOperation = ExportOperation(
-          exportOperationType = ExportOperationType.Standard,
-          mrn = Mrn("mrn"),
-          discrepanciesExist = DiscrepanciesExist(false),
-          splitIndicator = SplitIndicator(true)
-        ),
-        goodsShipment = GoodsShipment(
-          consignment = Consignment(
-            modeOfTransportAtTheBorder = None,
-            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-            parentUcrId = None,
-            transportEquipment = None,
-            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
-            activeBorderTransportMeans = None,
-            transportDocument = None
-          ),
-          goodsItem = None
-        )
-      )
 
     val eisIE507Request: EisIE507Request =
       EisIE507Request(
@@ -141,6 +117,16 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
           <CustomsOfficeOfExitActual>
             <referenceNumber>referenceNumber</referenceNumber>
           </CustomsOfficeOfExitActual>
+          <GoodsShipment>
+            <Consignment>
+              <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
+              <LocationOfGoods>
+                <typeOfLocation>typeOfLocation</typeOfLocation>
+                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
+                <UNLocode>unLocode</UNLocode>
+              </LocationOfGoods>
+            </Consignment>
+          </GoodsShipment>
         </Body>
       </n:CC507C>
 

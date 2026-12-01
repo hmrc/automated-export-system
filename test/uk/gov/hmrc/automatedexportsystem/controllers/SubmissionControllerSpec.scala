@@ -61,9 +61,9 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
     val submissionSummary1: SubmissionSummary =
       SubmissionSummary(
         submissionId = submissionId,
-        mrn = Mrn("mrn"),
-        ducr = ReferenceNumberUcr("referenceNumberUcr"),
-        glc = GoodsLocationCode("glc"),
+        mrn = Mrn("mrn1"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr1"),
+        glc = GoodsLocationCode("glc1"),
         updatedAt = dateTime,
         status = NotificationEventStatus.Awaiting
       )
@@ -71,9 +71,9 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
     val submissionSummary2: SubmissionSummary =
       SubmissionSummary(
         submissionId = submissionId,
-        mrn = Mrn("mrn"),
-        ducr = ReferenceNumberUcr("referenceNumberUcr"),
-        glc = GoodsLocationCode("glc"),
+        mrn = Mrn("mrn2"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr2"),
+        glc = GoodsLocationCode("glc2"),
         updatedAt = dateTime,
         status = NotificationEventStatus.Awaiting
       )
@@ -100,7 +100,7 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
             referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
             parentUcrId = None,
             transportEquipment = None,
-            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
             activeBorderTransportMeans = None,
             transportDocument = None
           ),
@@ -128,7 +128,7 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
             referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
             parentUcrId = None,
             transportEquipment = None,
-            locationOfGoods = LocationOfGoods(glc = GoodsLocationCode("glc")),
+            locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
             activeBorderTransportMeans = None,
             transportDocument = None
           ),
@@ -144,9 +144,14 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
           <discrepanciesExist>0</discrepanciesExist>
           <splitIndicator>0</splitIndicator>
         </ExportOperation>
-        <CustomsOfficeOfExitActual>
-          <referenceNumber>GB000001</referenceNumber>
-        </CustomsOfficeOfExitActual>
+        <GoodsShipment>
+          <Consignment>
+            <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
+            <LocationOfGoods>
+              <goodsLocationCode>glc</goodsLocationCode>
+            </LocationOfGoods>
+          </Consignment>
+        </GoodsShipment>
       </aes:Submission>
 
     val aesIE507MessageInvalidXml: Elem =
@@ -156,6 +161,13 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
           <discrepanciesExist>0</discrepanciesExist>
           <splitIndicator>-1</splitIndicator>
         </ExportOperation>
+        <GoodsShipment>
+          <Consignment>
+            <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
+            <LocationOfGoods>
+            </LocationOfGoods>
+          </Consignment>
+        </GoodsShipment>
       </aes:Submission>
 
     def eisErrorResponse(status: Int): EisErrorResponse =
@@ -653,7 +665,7 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
             }
 
             "due to an XmlFailedReadError" in new Setup {
-              when(xmlValidationService.validate(any[NodeSeq]))
+              when(xmlValidationService.validate(TestData.aesIE507MessageInvalidXml))
                 .thenReturn(EitherT.rightT[Future, AesError](()))
 
               val request: FakeRequest[NodeSeq] =
@@ -682,7 +694,7 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
                       <message>Failed to parse '-1' to Boolean</message>
                     </error>
                     <error>
-                      <path>/CustomsOfficeOfExitActual</path>
+                      <path>/GoodsShipment/Consignment/LocationOfGoods/goodsLocationCode</path>
                       <message>Element is missing</message>
                     </error>
                   </errors>
@@ -719,21 +731,18 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
               val submissionSummaryListXml: Elem =
                 <Submissions>
                   <Submission>
-                    <submissionId>
-                      {TestData.submissionId.value}
-                    </submissionId>
-                    <mrn>mrn</mrn>
-                    <ducr>referenceNumberUcr</ducr>
-                    <officeOfExitCode>referenceNumber</officeOfExitCode>
+                    <submissionId>{TestData.submissionId.value}</submissionId>
+                    <mrn>mrn1</mrn>
+                    <ducr>referenceNumberUcr1</ducr>
+                    <glc>glc1</glc>
                     <updatedAt>2026-08-03T00:00:00</updatedAt>
                     <status>0</status>
                   </Submission>
                   <Submission>
-                    <submissionId>
-                      {TestData.submissionId.value}
-                    </submissionId>
-                    <mrn>mrn</mrn>
-                    <officeOfExitCode>referenceNumber</officeOfExitCode>
+                    <submissionId>{TestData.submissionId.value}</submissionId>
+                    <mrn>mrn2</mrn>
+                    <ducr>referenceNumberUcr2</ducr>
+                    <glc>glc2</glc>
                     <updatedAt>2026-08-03T00:00:00</updatedAt>
                     <status>0</status>
                   </Submission>
@@ -839,9 +848,14 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
                     <discrepanciesExist>1</discrepanciesExist>
                     <splitIndicator>1</splitIndicator>
                   </ExportOperation>
-                  <CustomsOfficeOfExitActual>
-                    <referenceNumber>referenceNumber</referenceNumber>
-                  </CustomsOfficeOfExitActual>
+                  <GoodsShipment>
+                    <Consignment>
+                      <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
+                      <LocationOfGoods>
+                        <goodsLocationCode>glc</goodsLocationCode>
+                      </LocationOfGoods>
+                    </Consignment>
+                  </GoodsShipment>
                   <updatedAt>2026-08-03T00:00:00</updatedAt>
                   <canAmend>false</canAmend>
                   <canCancel>false</canCancel>

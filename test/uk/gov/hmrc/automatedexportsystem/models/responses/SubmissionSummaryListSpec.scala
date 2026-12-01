@@ -20,7 +20,7 @@ import helpers.XmlOps
 import org.scalatest.freespec.AnyFreeSpecLike
 import org.scalatest.matchers.should.Matchers
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.notification.NotificationEventStatus.Awaiting
+import uk.gov.hmrc.automatedexportsystem.models.notification.NotificationEventStatus.{Accepted, Awaiting}
 import uk.gov.hmrc.automatedexportsystem.xml.RootedXmlWriter.toXmlRoot
 
 import java.time.LocalDateTime
@@ -29,42 +29,50 @@ import scala.xml.{Elem, Node}
 
 class SubmissionSummaryListSpec extends AnyFreeSpecLike, Matchers:
   object TestData:
-    val id: UUID = UUID.fromString("6fb33641-6dc7-4a4f-adef-06238c13a317")
+    val id1: UUID = UUID.fromString("6fb33641-6dc7-4a4f-adef-06238c13a317")
+    val id2: UUID = UUID.fromString("4b10d823-4585-4f1e-bea5-d4bbe4605d6e")
 
     val dateTime: LocalDateTime = LocalDateTime.parse("2026-07-31T00:00:00")
 
-    val submissionSummary: SubmissionSummary =
+    val submissionSummary1: SubmissionSummary =
       SubmissionSummary(
-        submissionId = SubmissionId(id),
-        mrn = Mrn("mrn"),
-        ducr = ReferenceNumberUcr("referenceNumberUcr"),
-        glc = GoodsLocationCode("glc"),
+        submissionId = SubmissionId(id1),
+        mrn = Mrn("mrn1"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr1"),
+        glc = GoodsLocationCode("glc1"),
         updatedAt = dateTime,
         status = Awaiting
       )
 
+    val submissionSummary2: SubmissionSummary =
+      SubmissionSummary(
+        submissionId = SubmissionId(id2),
+        mrn = Mrn("mrn2"),
+        ducr = ReferenceNumberUcr("referenceNumberUcr2"),
+        glc = GoodsLocationCode("glc2"),
+        updatedAt = dateTime,
+        status = Accepted
+      )
+
     val submissionSummaryList: SubmissionSummaryList =
-      SubmissionSummaryList(List(submissionSummary))
+      SubmissionSummaryList(List(submissionSummary1, submissionSummary2))
 
     val submissionSummaryListEmpty: SubmissionSummaryList = SubmissionSummaryList(Nil)
 
   "SubmissionSummary" - {
 
-    "should be able to be serialized to XML" - {
-
-      "when the ducr is present" in {
-        val xml: Elem =
-          <Submission>
-              <submissionId>{TestData.id}</submissionId>
-              <mrn>mrn</mrn>
-              <ducr>referenceNumberUcr</ducr>
-              <officeOfExitCode>referenceNumber</officeOfExitCode>
+    "should be able to be serialized to XML" in {
+      val xml: Elem =
+        <Submission>
+              <submissionId>{TestData.id1}</submissionId>
+              <mrn>mrn1</mrn>
+              <ducr>referenceNumberUcr1</ducr>
+              <glc>glc1</glc>
               <updatedAt>2026-07-31T00:00:00</updatedAt>
               <status>0</status>
             </Submission>
 
-        XmlOps.normalize(TestData.submissionSummary.toXmlRoot) shouldBe XmlOps.normalize(xml)
-      }
+      XmlOps.normalize(TestData.submissionSummary1.toXmlRoot) shouldBe XmlOps.normalize(xml)
     }
   }
 
@@ -78,17 +86,18 @@ class SubmissionSummaryListSpec extends AnyFreeSpecLike, Matchers:
           val xml: Elem =
             <Submissions>
               <Submission>
-                <submissionId>{TestData.id}</submissionId>
-                <mrn>mrn</mrn>
-                <ducr>referenceNumberUcr</ducr>
-                <officeOfExitCode>referenceNumber</officeOfExitCode>
+                <submissionId>{TestData.id1}</submissionId>
+                <mrn>mrn1</mrn>
+                <ducr>referenceNumberUcr1</ducr>
+                <glc>glc1</glc>
                 <updatedAt>2026-07-31T00:00:00</updatedAt>
                 <status>0</status>
               </Submission>
               <Submission>
-                <submissionId>{TestData.id}</submissionId>
-                <mrn>mrn</mrn>
-                <officeOfExitCode>referenceNumber</officeOfExitCode>
+                <submissionId>{TestData.id2}</submissionId>
+                <mrn>mrn2</mrn>
+                <ducr>referenceNumberUcr2</ducr>
+                <glc>glc2</glc>
                 <updatedAt>2026-07-31T00:00:00</updatedAt>
                 <status>1</status>
               </Submission>

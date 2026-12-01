@@ -83,29 +83,6 @@
 								</xs:sequence>
 							</xs:complexType>
 						</xs:element>
-						<xs:element name="CustomsOfficeOfExitActual" minOccurs="1" maxOccurs="1">
-							<xs:annotation>
-								<xs:appinfo source="urn:hmrc:error-key">OFFICE_OF_EXIT</xs:appinfo>
-								<xs:documentation>
-									<description value="CUSTOMS OFFICE OF EXIT (ACTUAL)"/>
-									<optionality value="R"/>
-								</xs:documentation>
-							</xs:annotation>
-							<xs:complexType>
-								<xs:sequence>
-									<xs:element name="referenceNumber" type="UK_ReferenceNumberType" minOccurs="1" maxOccurs="1">
-										<xs:annotation>
-											<xs:appinfo source="urn:hmrc:error-key">OFFICE-OF_EXIT_REFERENCE</xs:appinfo>
-											<xs:documentation>
-												<description value="Reference Number"/>
-												<format value="an8"/>
-												<optionality value="R"/>
-											</xs:documentation>
-										</xs:annotation>
-									</xs:element>
-								</xs:sequence>
-							</xs:complexType>
-						</xs:element>
 						<xs:element name="GoodsShipment" minOccurs="1" maxOccurs="1">
 							<xs:annotation>
 								<xs:appinfo source="urn:hmrc:error-key">GOODS_SHIPMENT</xs:appinfo>

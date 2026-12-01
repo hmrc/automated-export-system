@@ -83,7 +83,7 @@ class AesIE507RepositoryISpec
       MongoAesIE507MessageSummary(
         submissionId = message.submissionId,
         exportOperation = message.exportOperation,
-        glc = message.goodsShipment.consignment.locationOfGoods.glc,
+        glc = message.goodsShipment.consignment.locationOfGoods.goodsLocationCode,
         ducr = message.goodsShipment.consignment.referenceNumberUCR,
         updatedAt = message.updatedAt,
         status = message.metadata.toList
