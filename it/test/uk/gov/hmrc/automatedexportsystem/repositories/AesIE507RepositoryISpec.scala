@@ -140,6 +140,69 @@ class AesIE507RepositoryISpec
 
           result shouldBe Seq(mongoAesIE507MessageReplacement)
         }
+
+        "and preserve existing notification history when an amendment is submitted" in {
+          val acceptedEvent: NotificationEvent =
+            NotificationEvent(
+              correlationId = CorrelationId("accepted-correlation-id"),
+              dateCreated = Instant.parse("2026-08-03T00:00:00Z"),
+              dateUpdated = Instant.parse("2026-08-03T00:00:00Z"),
+              isPending = false,
+              status = NotificationEventStatus.Accepted,
+              errors = None
+            )
+
+          val pendingAmendmentEvent: NotificationEvent =
+            acceptedEvent.copy(
+              correlationId = CorrelationId("amendment-correlation-id"),
+              dateCreated = acceptedEvent.dateCreated.plusMillis(1),
+              dateUpdated = acceptedEvent.dateUpdated.plusMillis(1),
+              isPending = true,
+              status = NotificationEventStatus.Awaiting
+            )
+
+          val existingMessage: MongoAesIE507Message =
+            arbitrary[MongoAesIE507Message]
+              .withSubmissionId(TestData.submissionId)
+              .sample
+              .value
+              .copy(
+                metadata = NonEmptyList.one(acceptedEvent)
+              )
+
+          val amendmentMessage: MongoAesIE507Message =
+            existingMessage.copy(
+              updatedAt = existingMessage.updatedAt.plusMillis(1),
+              exportOperation = existingMessage.exportOperation.copy(
+                exportOperationType = ExportOperationType.Amend
+              ),
+              metadata = NonEmptyList.one(pendingAmendmentEvent)
+            )
+
+          repository.collection.insertOne(existingMessage).head().futureValue
+
+          val updateStatus: SingleUpdateStatus =
+            repository.submit(amendmentMessage).value.futureValue.value
+
+          updateStatus shouldBe SingleUpdateStatus.Updated("submitUpsert")
+
+          val result: Seq[MongoAesIE507Message] =
+            find(
+              Filters.eq(
+                "submissionId",
+                TestData.submissionId.value.toString
+              )
+            ).futureValue
+
+          result shouldBe Seq(
+            amendmentMessage.copy(
+              metadata = NonEmptyList.of(
+                acceptedEvent,
+                pendingAmendmentEvent
+              )
+            )
+          )
+        }
       }
 
       "should insert a document" - {

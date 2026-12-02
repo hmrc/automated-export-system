@@ -217,16 +217,39 @@ class AesIE507RepositoryImpl @Inject() (
       operationName,
       context = Map("submissionId" -> sid)
     ) {
-      collection
-        .replaceOne(
-          Filters.and(
-            Filters.eq("submissionId", sid),
-            Filters.eq("eoriNumber", eori)
-          ),
-          submission,
-          ReplaceOptions().upsert(true)
+      val filter =
+        Filters.and(
+          Filters.eq("submissionId", sid),
+          Filters.eq("eoriNumber", eori)
         )
-        .toFuture()
+
+      collection
+        .find(filter)
+        .headOption()
+        .flatMap { existingSubmission =>
+          val submissionWithMetadata =
+            existingSubmission.fold(submission) { existing =>
+              val newCorrelationIds =
+                submission.metadata.toList.map(_.correlationId).toSet
+
+              val existingMetadata =
+                existing.metadata.toList.filterNot(event => newCorrelationIds.contains(event.correlationId))
+
+              submission.copy(
+                metadata = NonEmptyList.fromListUnsafe(
+                  existingMetadata ++ submission.metadata.toList
+                )
+              )
+            }
+
+          collection
+            .replaceOne(
+              filter,
+              submissionWithMetadata,
+              ReplaceOptions().upsert(true)
+            )
+            .toFuture()
+        }
         .map(updateResult =>
           getUpdateStatus(
             updateResult,
