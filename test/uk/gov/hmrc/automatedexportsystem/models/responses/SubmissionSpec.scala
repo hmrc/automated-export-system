@@ -796,6 +796,86 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
 
           Submission.fromMongoAesIE507Message(TestData.mongoAesIE507MessageMultipleEvents) shouldBe submission
         }
+
+        "when no response has been received" in {
+          val pendingEvent =
+            TestData.notificationEvent1.copy(
+              isPending = true,
+              status = NotificationEventStatus.Awaiting
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(pendingEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe false
+          submission.canCancel  shouldBe false
+          submission.isReadOnly shouldBe true
+        }
+
+        "when an Accepted response has been received" in {
+          val acceptedEvent =
+            TestData.notificationEvent1.copy(
+              isPending = false,
+              status = NotificationEventStatus.Accepted
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(acceptedEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe true
+          submission.canCancel  shouldBe true
+          submission.isReadOnly shouldBe false
+        }
+
+        "when an Amended response has been received" in {
+          val amendedEvent =
+            TestData.notificationEvent1.copy(
+              isPending = false,
+              status = NotificationEventStatus.Amended
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(amendedEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe true
+          submission.canCancel  shouldBe true
+          submission.isReadOnly shouldBe false
+        }
+
+        "when only a Rejected response has been received" in {
+          val rejectedEvent =
+            TestData.notificationEvent1.copy(
+              isPending = false,
+              status = NotificationEventStatus.Rejected
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(rejectedEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe false
+          submission.canCancel  shouldBe false
+          submission.isReadOnly shouldBe false
+        }
       }
     }
   }
