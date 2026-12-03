@@ -1262,6 +1262,9 @@ class SubmissionControllerITSpec extends BaseISpec:
                   </GoodsItem>
                 </GoodsShipment>
                 <updatedAt>2026-08-03T00:00:00</updatedAt>
+                <canAmend>false</canAmend>
+                <canCancel>false</canCancel>
+                <isReadOnly>true</isReadOnly>
               </Submission>
             end submissionXml
 

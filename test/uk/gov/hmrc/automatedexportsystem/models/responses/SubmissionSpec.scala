@@ -207,7 +207,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
           )
         ),
         updatedAt = dateTime,
-        metadata = Some(NonEmptyList.of(notificationError1, notificationError2))
+        metadata = Some(NonEmptyList.of(notificationError1, notificationError2)),
+        canAmend = false,
+        canCancel = false,
+        isReadOnly = false
       )
     end submission
 
@@ -364,7 +367,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
           )
         ),
         updatedAt = dateTime,
-        metadata = None
+        metadata = None,
+        canAmend = false,
+        canCancel = false,
+        isReadOnly = true
       )
     end submissionNoNonRootOptionals
 
@@ -402,7 +408,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
           )
         ),
         updatedAt = dateTime,
-        metadata = None
+        metadata = None,
+        canAmend = true,
+        canCancel = true,
+        isReadOnly = false
       )
     end submissionNoGoodsShipmentChildrenOptionals
 
@@ -421,7 +430,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
         ),
         goodsShipment = None,
         updatedAt = dateTime,
-        metadata = None
+        metadata = None,
+        canAmend = true,
+        canCancel = false,
+        isReadOnly = false
       )
     end submissionNoGoodsShipment
 
@@ -616,6 +628,9 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
                 <originalValue>originalValue2</originalValue>
               </error>
             </metadata>
+            <canAmend>false</canAmend>
+            <canCancel>false</canCancel>
+            <isReadOnly>false</isReadOnly>
           </Submission>
         end xml
 
@@ -677,6 +692,9 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               </GoodsItem>
             </GoodsShipment>
             <updatedAt>2026-08-11T00:00:00</updatedAt>
+            <canAmend>false</canAmend>
+            <canCancel>false</canCancel>
+            <isReadOnly>true</isReadOnly>
           </Submission>
         end xml
 
@@ -707,6 +725,9 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               </Consignment>
             </GoodsShipment>
             <updatedAt>2026-08-11T00:00:00</updatedAt>
+            <canAmend>true</canAmend>
+            <canCancel>true</canCancel>
+            <isReadOnly>false</isReadOnly>
           </Submission>
         end xml
 
@@ -728,8 +749,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               <referenceNumber>referenceNumber</referenceNumber>
             </CustomsOfficeOfExitActual>
             <updatedAt>2026-08-11T00:00:00</updatedAt>
+            <canAmend>true</canAmend>
+            <canCancel>false</canCancel>
+            <isReadOnly>false</isReadOnly>
           </Submission>
-
         XmlOps.normalize(TestData.submissionNoGoodsShipment.toXmlRoot) shouldBe XmlOps.normalize(xml)
       }
     }
@@ -747,7 +770,10 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               customsOfficeOfExitActual = TestData.mongoAesIE507MessageOneEvent.customsOfficeOfExitActual,
               goodsShipment = TestData.mongoAesIE507MessageOneEvent.goodsShipment,
               updatedAt = TestData.dateTime,
-              metadata = None
+              metadata = None,
+              canAmend = true,
+              canCancel = false,
+              isReadOnly = false
             )
 
           Submission.fromMongoAesIE507Message(TestData.mongoAesIE507MessageOneEvent) shouldBe submission
@@ -762,10 +788,161 @@ class SubmissionSpec extends AnyFreeSpecLike, Matchers:
               customsOfficeOfExitActual = TestData.mongoAesIE507MessageOneEvent.customsOfficeOfExitActual,
               goodsShipment = TestData.mongoAesIE507MessageOneEvent.goodsShipment,
               updatedAt = TestData.dateTime,
-              metadata = Some(NonEmptyList.of(TestData.notificationError1, TestData.notificationError2))
+              metadata = Some(NonEmptyList.of(TestData.notificationError1, TestData.notificationError2)),
+              canAmend = true,
+              canCancel = false,
+              isReadOnly = false
             )
 
           Submission.fromMongoAesIE507Message(TestData.mongoAesIE507MessageMultipleEvents) shouldBe submission
+        }
+
+        "when no response has been received" in {
+          val pendingEvent =
+            TestData.notificationEvent1.copy(
+              isPending = true,
+              status = NotificationEventStatus.Awaiting
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(pendingEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe false
+          submission.canCancel  shouldBe false
+          submission.isReadOnly shouldBe true
+        }
+
+        "when an Accepted response has been received" in {
+          val acceptedEvent =
+            TestData.notificationEvent1.copy(
+              isPending = false,
+              status = NotificationEventStatus.Accepted
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(acceptedEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe true
+          submission.canCancel  shouldBe true
+          submission.isReadOnly shouldBe false
+        }
+
+        "when an Amended response has been received" in {
+          val amendedEvent =
+            TestData.notificationEvent1.copy(
+              isPending = false,
+              status = NotificationEventStatus.Amended
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(amendedEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe true
+          submission.canCancel  shouldBe true
+          submission.isReadOnly shouldBe false
+        }
+
+        "when only a Rejected response has been received" in {
+          val rejectedEvent =
+            TestData.notificationEvent1.copy(
+              isPending = false,
+              status = NotificationEventStatus.Rejected
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.one(rejectedEvent)
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.canAmend   shouldBe false
+          submission.canCancel  shouldBe false
+          submission.isReadOnly shouldBe false
+        }
+
+        "when an acknowledgement has previously been received and a new response is pending" in {
+          val acceptedEvent =
+            TestData.notificationEvent1.copy(
+              dateCreated = TestData.instant,
+              dateUpdated = TestData.instant,
+              isPending = false,
+              status = NotificationEventStatus.Accepted
+            )
+
+          val pendingAmendment =
+            TestData.notificationEvent1.copy(
+              dateCreated = TestData.instant.plusMillis(1),
+              dateUpdated = TestData.instant.plusMillis(1),
+              isPending = true,
+              status = NotificationEventStatus.Awaiting
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.of(
+                acceptedEvent,
+                pendingAmendment
+              )
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.status     shouldBe NotificationEventStatus.Awaiting
+          submission.canAmend   shouldBe true
+          submission.canCancel  shouldBe false
+          submission.isReadOnly shouldBe false
+        }
+
+        "when an acknowledgement has previously been received and the most recent response is Rejected" in {
+          val acceptedEvent =
+            TestData.notificationEvent1.copy(
+              dateCreated = TestData.instant,
+              dateUpdated = TestData.instant,
+              isPending = false,
+              status = NotificationEventStatus.Accepted
+            )
+
+          val rejectedAmendment =
+            TestData.notificationEvent1.copy(
+              dateCreated = TestData.instant.plusMillis(1),
+              dateUpdated = TestData.instant.plusMillis(1),
+              isPending = false,
+              status = NotificationEventStatus.Rejected
+            )
+
+          val message =
+            TestData.mongoAesIE507MessageOneEvent.copy(
+              metadata = NonEmptyList.of(
+                acceptedEvent,
+                rejectedAmendment
+              )
+            )
+
+          val submission =
+            Submission.fromMongoAesIE507Message(message)
+
+          submission.status     shouldBe NotificationEventStatus.Rejected
+          submission.canAmend   shouldBe true
+          submission.canCancel  shouldBe false
+          submission.isReadOnly shouldBe false
         }
       }
     }

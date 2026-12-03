@@ -99,7 +99,10 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
         ),
         goodsShipment = None,
         updatedAt = dateTime,
-        metadata = None
+        metadata = None,
+        canAmend = false,
+        canCancel = false,
+        isReadOnly = true
       )
 
     val aesIE507Message: AesIE507Message =
@@ -824,6 +827,9 @@ class SubmissionControllerSpec extends BaseSpec, AllMocks:
                     <referenceNumber>referenceNumber</referenceNumber>
                   </CustomsOfficeOfExitActual>
                   <updatedAt>2026-08-03T00:00:00</updatedAt>
+                  <canAmend>false</canAmend>
+                  <canCancel>false</canCancel>
+                  <isReadOnly>true</isReadOnly>
                 </Submission>
 
               val resultContent: String = Helpers.contentAsString(result)
