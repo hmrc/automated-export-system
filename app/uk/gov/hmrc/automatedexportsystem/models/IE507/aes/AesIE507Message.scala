@@ -16,14 +16,15 @@
 
 package uk.gov.hmrc.automatedexportsystem.models.IE507.aes
 
-import cats.implicits.catsSyntaxTuple3Semigroupal
+import cats.implicits.catsSyntaxTuple4Semigroupal
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.xml.{XmlPath, XmlReader}
 
 case class AesIE507Message(
-  submissionId:    Option[SubmissionId],
-  exportOperation: ExportOperation,
-  goodsShipment:   GoodsShipment
+  submissionId:              Option[SubmissionId],
+  exportOperation:           ExportOperation,
+  customsOfficeOfExitActual: CustomsOfficeOfExitActual,
+  goodsShipment:             Option[GoodsShipment]
 )
 
 object AesIE507Message:
@@ -32,6 +33,7 @@ object AesIE507Message:
       (
         (XmlPath \ "submissionId").read[Option[SubmissionId]](xml, path),
         XmlPath.readRoot[ExportOperation](xml, path),
-        XmlPath.readRoot[GoodsShipment](xml, path)
+        XmlPath.readRoot[CustomsOfficeOfExitActual](xml, path),
+        XmlPath.readRoot[Option[GoodsShipment]](xml, path)
       ).mapN(AesIE507Message.apply)
     }

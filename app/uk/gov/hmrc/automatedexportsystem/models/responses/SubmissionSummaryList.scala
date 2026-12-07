@@ -18,6 +18,7 @@ package uk.gov.hmrc.automatedexportsystem.models.responses
 
 import play.api.libs.json.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.SubmissionId
 import uk.gov.hmrc.automatedexportsystem.models.mongo.read.MongoAesIE507MessageSummary
 import uk.gov.hmrc.automatedexportsystem.models.notification.NotificationEventStatus
 import uk.gov.hmrc.automatedexportsystem.xml.RootedXmlWriter.toXmlRoot
@@ -37,12 +38,12 @@ object SubmissionSummaryList:
     (o, label) => XmlWriter.elem(label, o.submissions.toXmlRoot)
 
 final case class SubmissionSummary(
-  submissionId: SubmissionId,
-  mrn:          Mrn,
-  ducr:         ReferenceNumberUcr,
-  glc:          GoodsLocationCode,
-  updatedAt:    LocalDateTime,
-  status:       NotificationEventStatus
+  submissionId:     SubmissionId,
+  mrn:              Mrn,
+  ducr:             Option[ReferenceNumberUcr],
+  officeOfExitCode: ReferenceNumber,
+  updatedAt:        LocalDateTime,
+  status:           NotificationEventStatus
 )
 
 object SubmissionSummary:
@@ -57,7 +58,7 @@ object SubmissionSummary:
         o.submissionId.toXml("submissionId")
           ++ o.mrn.toXml("mrn")
           ++ o.ducr.toXml("ducr")
-          ++ o.glc.toXml("glc")
+          ++ o.officeOfExitCode.toXml("officeOfExitCode")
           ++ o.updatedAt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME).toXml("updatedAt")
           ++ o.status.toXml("status")
 
@@ -68,7 +69,7 @@ object SubmissionSummary:
       submissionId = message.submissionId,
       mrn = message.exportOperation.mrn,
       ducr = message.ducr,
-      glc = message.glc,
+      officeOfExitCode = message.customsOfficeOfExitActual.referenceNumber,
       updatedAt = LocalDateTime.ofInstant(message.updatedAt, ZoneOffset.UTC),
       status = message.status
     )

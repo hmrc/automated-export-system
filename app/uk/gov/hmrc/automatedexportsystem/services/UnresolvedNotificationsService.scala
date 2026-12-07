@@ -91,7 +91,8 @@ class UnresolvedNotificationsService @Inject() (
     val maxWaitMinutes: Long =
       appConfig.unresolvedNotificationsNfrWarning2MaxWaitTime.toMinutes
 
-    val ducr: String = warning.ducr.value
+    val ducr: String =
+      warning.ducr.map(_.value).getOrElse("not provided")
 
     logger.warn(
       s"AESNFR-017 exceeded for MRN ${warning.mrn.value} " +

@@ -218,10 +218,4 @@
 			<xs:pattern value="(0|[1-9]\d*)(\.\d+)?"/>
 		</xs:restriction>
 	</xs:simpleType>
-    <xs:simpleType name="UK_GLCType">
-        <xs:restriction base="xs:token">
-            <xs:minLength value="5"/>
-            <xs:pattern value="([a-zA-Z]{2})([a-zA-Z0-9])([a-zA-Z0-9])([a-zA-Z0-9]+)"/>
-        </xs:restriction>
-    </xs:simpleType>
 </xs:schema>

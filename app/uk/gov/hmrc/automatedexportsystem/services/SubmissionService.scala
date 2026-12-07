@@ -19,8 +19,8 @@ package uk.gov.hmrc.automatedexportsystem.services
 import cats.data.EitherT
 import com.google.inject.ImplementedBy
 import uk.gov.hmrc.automatedexportsystem.errors.{AesErrorMapper, MongoError, SubmissionServiceError}
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
-import uk.gov.hmrc.automatedexportsystem.models.IE507.*
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.{AesIE507Message, SubmissionId}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.{CorrelationId, EoriNumber, ExportOperationType, Mrn}
 import uk.gov.hmrc.automatedexportsystem.models.mongo.SingleUpdateStatus
 import uk.gov.hmrc.automatedexportsystem.models.mongo.write.MongoAesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.notification.{AesDigitalNotification, NotificationEvent, NotificationEventStatus, NotificationStatus}
@@ -118,6 +118,7 @@ class SubmissionServiceImpl @Inject() (
           exportOperation = mongoMessage.exportOperation.copy(
             exportOperationType = ExportOperationType.Cancel
           ),
+          customsOfficeOfExitActual = mongoMessage.customsOfficeOfExitActual,
           goodsShipment = mongoMessage.goodsShipment
         )
       }
