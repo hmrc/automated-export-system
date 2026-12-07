@@ -18,8 +18,8 @@ package uk.gov.hmrc.automatedexportsystem.services
 
 import cats.data.NonEmptyList
 import play.api.Logging
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
-import uk.gov.hmrc.automatedexportsystem.models.IE507.{CorrelationId, EoriNumber, ExportOperationType, SubmissionId}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.{AesIE507Message, SubmissionId}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.{CorrelationId, EoriNumber, ExportOperationType}
 import uk.gov.hmrc.automatedexportsystem.models.mongo.write.MongoAesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.notification.{NotificationEvent, NotificationEventStatus}
 import uk.gov.hmrc.automatedexportsystem.util.IdGenerator
@@ -64,6 +64,7 @@ class AesIE507Factory @Inject() (clock: Clock, idGenerator: IdGenerator) extends
       exportOperation = aesIE507Message.exportOperation.copy(
         exportOperationType = exportOperationType
       ),
+      customsOfficeOfExitActual = aesIE507Message.customsOfficeOfExitActual,
       goodsShipment = aesIE507Message.goodsShipment,
       metadata = NonEmptyList.one(notificationEvent)
     )

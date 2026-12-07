@@ -20,6 +20,7 @@ import cats.data.NonEmptyList
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalacheck.{Arbitrary, Gen}
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.SubmissionId
 import uk.gov.hmrc.automatedexportsystem.models.mongo.write.MongoAesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.notification.{NotificationError, NotificationEvent, NotificationEventStatus}
 
@@ -175,15 +176,15 @@ trait AesIE507Generators extends BaseGenerators:
       Gen.asciiPrintableStr.map(UnLocode.apply)
     }
 
-  given goodsLocationCodeArb: Arbitrary[GoodsLocationCode] =
-    Arbitrary {
-      Gen.alphaNumStr.map(GoodsLocationCode.apply)
-    }
-
   given locationOfGoodsArb: Arbitrary[LocationOfGoods] =
     Arbitrary {
-      arbitrary[GoodsLocationCode]
-        .map(LocationOfGoods.apply)
+      for
+        typeOfLocation            <- arbitrary[TypeOfLocation]
+        qualifierOfIdentification <- arbitrary[QualifierOfIdentification]
+        authorisationNumber       <- arbitrary[Option[AuthorisationNumber]]
+        additionalIdentifier      <- arbitrary[Option[AdditionalIdentifier]]
+        unLocode                  <- arbitrary[Option[UnLocode]]
+      yield LocationOfGoods(typeOfLocation, qualifierOfIdentification, authorisationNumber, additionalIdentifier, unLocode)
     }
 
   given typeOfIdentificationArb: Arbitrary[TypeOfIdentification] =
@@ -346,18 +347,20 @@ trait MongoAesIE507MessageGenerator extends AesIE507Generators:
   given mongoAesIE507Arb: Arbitrary[MongoAesIE507Message] =
     Arbitrary {
       for
-        submissionId           <- arbitrary[SubmissionId]
-        eoriNumber             <- arbitrary[EoriNumber]
-        (createdAt, updatedAt) <- chronologicalInstantsArb().arbitrary
-        exportOperation        <- arbitrary[ExportOperation]
-        goodsShipment          <- arbitrary[GoodsShipment]
-        metadata               <- nonEmptyListArb(using notificationEventArb(createdAt)).arbitrary
+        submissionId              <- arbitrary[SubmissionId]
+        eoriNumber                <- arbitrary[EoriNumber]
+        (createdAt, updatedAt)    <- chronologicalInstantsArb().arbitrary
+        exportOperation           <- arbitrary[ExportOperation]
+        customsOfficeOfExitActual <- arbitrary[CustomsOfficeOfExitActual]
+        goodsShipment             <- arbitrary[Option[GoodsShipment]]
+        metadata                  <- nonEmptyListArb(using notificationEventArb(createdAt)).arbitrary
       yield MongoAesIE507Message(
         submissionId,
         eoriNumber,
         createdAt,
         updatedAt,
         exportOperation,
+        customsOfficeOfExitActual,
         goodsShipment,
         metadata
       )

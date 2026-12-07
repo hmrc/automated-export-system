@@ -21,7 +21,7 @@ import uk.gov.hmrc.automatedexportsystem.models.IE507.{Mrn, ReferenceNumberUcr}
 
 final case class MongoAesIE507MessageNfrWarning(
   mrn:  Mrn,
-  ducr: ReferenceNumberUcr
+  ducr: Option[ReferenceNumberUcr]
 )
 
 object MongoAesIE507MessageNfrWarning:

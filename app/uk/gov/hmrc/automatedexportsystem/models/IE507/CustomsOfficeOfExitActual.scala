@@ -36,5 +36,3 @@ object CustomsOfficeOfExitActual:
         .read[ReferenceNumber](xml, path)
         .map(CustomsOfficeOfExitActual.apply)
     }
-
-  val BelfastMaritime = CustomsOfficeOfExitActual(ReferenceNumber("XI000142"))

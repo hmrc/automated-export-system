@@ -23,6 +23,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.Application
+import play.api.inject.Binding
 import play.api.inject.guice.{GuiceApplicationBuilder, GuiceableModule}
 import play.api.test.*
 import uk.gov.hmrc.http.test.WireMockSupport
@@ -46,12 +47,12 @@ trait BaseISpec
       "metrics.enabled"                 -> "false"
     )
 
-  def bindingOverrides: Seq[GuiceableModule] = Seq.empty
+  def bindingOverrides: Seq[Binding[?]] = Seq.empty
 
   lazy val guiceApplicationBuilder: GuiceApplicationBuilder =
     GuiceApplicationBuilder()
       .configure(config)
-      .overrides(bindingOverrides*)
+      .overrides(bindingOverrides)
 
   override lazy val app: Application =
     guiceApplicationBuilder.build()

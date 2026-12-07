@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    <aes:Submission xmlns:aes="http://ecs.dgtaxud.ec">
+        <submissionId></submissionId>
+        <ExportOperation>
+            <type></type>
+            <MRN></MRN>
+            <discrepanciesExist></discrepanciesExist>
+            <splitIndicator></splitIndicator>
+        </ExportOperation>
+        <CustomsOfficeOfExitActual>
+            <referenceNumber></referenceNumber>
+        </CustomsOfficeOfExitActual>
+    </aes:Submission>

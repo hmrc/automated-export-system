@@ -26,7 +26,7 @@ object MongoAesIE507MessageProjections:
   val summaryProjection: Bson = Projections.fields(
     Projections.include("submissionId"),
     Projections.include("exportOperation"),
-    Projections.computed("glc", "$goodsShipment.consignment.locationOfGoods.goodsLocationCode"),
+    Projections.include("customsOfficeOfExitActual"),
     Projections.computed("ducr", "$goodsShipment.consignment.referenceNumberUCR"),
     Projections.include("updatedAt"),
     Projections.computed(

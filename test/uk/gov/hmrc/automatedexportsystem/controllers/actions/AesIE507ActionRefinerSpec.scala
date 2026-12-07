@@ -49,11 +49,15 @@ class AesIE507ActionRefinerSpec extends AnyFreeSpecLike, Matchers, EitherValues,
           <discrepanciesExist>1</discrepanciesExist>
           <splitIndicator>1</splitIndicator>
         </ExportOperation>
+        <CustomsOfficeOfExitActual>
+          <referenceNumber>referenceNumber</referenceNumber>
+        </CustomsOfficeOfExitActual>
         <GoodsShipment>
           <Consignment>
             <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
             <LocationOfGoods>
-              <goodsLocationCode>glc</goodsLocationCode>
+              <typeOfLocation>typeOfLocation</typeOfLocation>
+              <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
             </LocationOfGoods>
           </Consignment>
         </GoodsShipment>
@@ -119,7 +123,15 @@ class AesIE507ActionRefinerSpec extends AnyFreeSpecLike, Matchers, EitherValues,
                   <message>Failed to parse '3' to Boolean</message>
                 </error>
                 <error>
-                  <path>/GoodsShipment/Consignment/LocationOfGoods/goodsLocationCode</path>
+                  <path>/CustomsOfficeOfExitActual</path>
+                  <message>Element is missing</message>
+                </error>
+                <error>
+                  <path>/GoodsShipment/Consignment/LocationOfGoods/typeOfLocation</path>
+                  <message>Element is missing</message>
+                </error>
+                <error>
+                  <path>/GoodsShipment/Consignment/LocationOfGoods/qualifierOfIdentification</path>
                   <message>Element is missing</message>
                 </error>
               </errors>

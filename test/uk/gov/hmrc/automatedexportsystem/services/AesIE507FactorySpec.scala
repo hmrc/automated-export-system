@@ -22,7 +22,7 @@ import org.scalatest.freespec.AnyFreeSpecLike
 import org.scalatest.matchers.should.Matchers
 import org.scalatestplus.mockito.MockitoSugar
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.{AesIE507Message, SubmissionId}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
 import uk.gov.hmrc.automatedexportsystem.models.mongo.write.MongoAesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.notification.{NotificationEvent, NotificationEventStatus}
@@ -48,18 +48,10 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        goodsShipment = GoodsShipment(
-          consignment = Consignment(
-            modeOfTransportAtTheBorder = None,
-            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-            parentUcrId = None,
-            transportEquipment = None,
-            locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
-            activeBorderTransportMeans = None,
-            transportDocument = None
-          ),
-          goodsItem = None
-        )
+        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+          referenceNumber = ReferenceNumber("referenceNumber")
+        ),
+        goodsShipment = None
       )
   end TestData
 
@@ -91,18 +83,10 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                 discrepanciesExist = DiscrepanciesExist(false),
                 splitIndicator = SplitIndicator(true)
               ),
-              goodsShipment = GoodsShipment(
-                consignment = Consignment(
-                  modeOfTransportAtTheBorder = None,
-                  referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-                  parentUcrId = None,
-                  transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
-                  activeBorderTransportMeans = None,
-                  transportDocument = None
-                ),
-                goodsItem = None
+              customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+                referenceNumber = ReferenceNumber("referenceNumber")
               ),
+              goodsShipment = None,
               metadata = NonEmptyList.one(
                 NotificationEvent(
                   correlationId = TestData.correlationId,
@@ -142,18 +126,10 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                 discrepanciesExist = DiscrepanciesExist(false),
                 splitIndicator = SplitIndicator(true)
               ),
-              goodsShipment = GoodsShipment(
-                consignment = Consignment(
-                  modeOfTransportAtTheBorder = None,
-                  referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-                  parentUcrId = None,
-                  transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
-                  activeBorderTransportMeans = None,
-                  transportDocument = None
-                ),
-                goodsItem = None
+              customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+                referenceNumber = ReferenceNumber("referenceNumber")
               ),
+              goodsShipment = None,
               metadata = NonEmptyList.one(
                 NotificationEvent(
                   correlationId = TestData.correlationId,
@@ -190,18 +166,10 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                 discrepanciesExist = DiscrepanciesExist(false),
                 splitIndicator = SplitIndicator(true)
               ),
-              goodsShipment = GoodsShipment(
-                consignment = Consignment(
-                  modeOfTransportAtTheBorder = None,
-                  referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-                  parentUcrId = None,
-                  transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
-                  activeBorderTransportMeans = None,
-                  transportDocument = None
-                ),
-                goodsItem = None
+              customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+                referenceNumber = ReferenceNumber("referenceNumber")
               ),
+              goodsShipment = None,
               metadata = NonEmptyList.one(
                 NotificationEvent(
                   correlationId = TestData.correlationId,
@@ -239,18 +207,10 @@ class AesIE507FactorySpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
                 discrepanciesExist = DiscrepanciesExist(false),
                 splitIndicator = SplitIndicator(true)
               ),
-              goodsShipment = GoodsShipment(
-                consignment = Consignment(
-                  modeOfTransportAtTheBorder = None,
-                  referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-                  parentUcrId = None,
-                  transportEquipment = None,
-                  locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc")),
-                  activeBorderTransportMeans = None,
-                  transportDocument = None
-                ),
-                goodsItem = None
+              customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+                referenceNumber = ReferenceNumber("referenceNumber")
               ),
+              goodsShipment = None,
               metadata = NonEmptyList.one(
                 NotificationEvent(
                   correlationId = TestData.correlationId,

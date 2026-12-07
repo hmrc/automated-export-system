@@ -37,13 +37,18 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
     object ValidAesIE507Xml:
       val allFields: Elem =
         <Message>
-          <submissionId>{TestData.id}</submissionId>
+          <submissionId>
+            {TestData.id}
+          </submissionId>
           <ExportOperation>
             <type>1</type>
             <MRN>mrn</MRN>
             <discrepanciesExist>1</discrepanciesExist>
             <splitIndicator>1</splitIndicator>
           </ExportOperation>
+          <CustomsOfficeOfExitActual>
+            <referenceNumber>referenceNumber</referenceNumber>
+          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -76,7 +81,11 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                 </GoodsReference>
               </TransportEquipment>
               <LocationOfGoods>
-                <goodsLocationCode>glc</goodsLocationCode>
+                <typeOfLocation>typeOfLocation</typeOfLocation>
+                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
+                <authorisationNumber>authorisationNumber</authorisationNumber>
+                <additionalIdentifier>additionalIdentifier</additionalIdentifier>
+                <UNLocode>unLocode</UNLocode>
               </LocationOfGoods>
               <ActiveBorderTransportMeans>
                 <typeOfIdentification>typeOfIdentification</typeOfIdentification>
@@ -150,6 +159,9 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             <discrepanciesExist>1</discrepanciesExist>
             <splitIndicator>1</splitIndicator>
           </ExportOperation>
+          <CustomsOfficeOfExitActual>
+            <referenceNumber>referenceNumber</referenceNumber>
+          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
@@ -162,7 +174,8 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                 <GoodsReference></GoodsReference>
               </TransportEquipment>
               <LocationOfGoods>
-                <goodsLocationCode>glc</goodsLocationCode>
+                <typeOfLocation>typeOfLocation</typeOfLocation>
+                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
               </LocationOfGoods>
               <ActiveBorderTransportMeans></ActiveBorderTransportMeans>
               <TransportDocument></TransportDocument>
@@ -200,14 +213,31 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             <discrepanciesExist>1</discrepanciesExist>
             <splitIndicator>1</splitIndicator>
           </ExportOperation>
+          <CustomsOfficeOfExitActual>
+            <referenceNumber>referenceNumber</referenceNumber>
+          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
               <LocationOfGoods>
-                <goodsLocationCode>glc</goodsLocationCode>
+                <typeOfLocation>typeOfLocation</typeOfLocation>
+                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
               </LocationOfGoods>
             </Consignment>
           </GoodsShipment>
+        </Message>
+
+      val noGoodsShipment: Elem =
+        <Message>
+          <ExportOperation>
+            <type>1</type>
+            <MRN>mrn</MRN>
+            <discrepanciesExist>1</discrepanciesExist>
+            <splitIndicator>1</splitIndicator>
+          </ExportOperation>
+          <CustomsOfficeOfExitActual>
+            <referenceNumber>referenceNumber</referenceNumber>
+          </CustomsOfficeOfExitActual>
         </Message>
     end ValidAesIE507Xml
 
@@ -256,6 +286,9 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             <discrepanciesExist>2</discrepanciesExist>
             <splitIndicator>-1</splitIndicator>
           </ExportOperation>
+          <CustomsOfficeOfExitActual>
+            <referenceNumber>referenceNumber</referenceNumber>
+          </CustomsOfficeOfExitActual>
           <GoodsShipment>
             <Consignment>
               <modeOfTransportAtTheBorder>two</modeOfTransportAtTheBorder>
@@ -288,6 +321,11 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
                 </GoodsReference>
               </TransportEquipment>
               <LocationOfGoods>
+                <typeOfLocation>typeOfLocation</typeOfLocation>
+                <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
+                <authorisationNumber>authorisationNumber</authorisationNumber>
+                <additionalIdentifier>additionalIdentifier</additionalIdentifier>
+                <UNLocode>unLocode</UNLocode>
               </LocationOfGoods>
               <ActiveBorderTransportMeans>
                 <typeOfIdentification>typeOfIdentification</typeOfIdentification>
@@ -369,132 +407,141 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
               discrepanciesExist = DiscrepanciesExist(true),
               splitIndicator = SplitIndicator(true)
             ),
-            goodsShipment = GoodsShipment(
-              consignment = Consignment(
-                modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
-                referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-                parentUcrId = Some(ParentUcrId("parentUcrId")),
-                transportEquipment = Some(
-                  NonEmptyList.of(
-                    TransportEquipment(
-                      sequenceNumber = Some(SequenceNumber(1)),
-                      containerIdentificationNumber = Some(ContainerIdentificationNumber("1")),
-                      numberOfSeals = Some(NumberOfSeals(1)),
-                      seal = Some(
-                        NonEmptyList.one(
-                          Seal(
-                            sequenceNumber = Some(SequenceNumber(1)),
-                            sealIdentifier = Some(SealIdentifier("sealIdentifier1"))
+            customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+              referenceNumber = ReferenceNumber("referenceNumber")
+            ),
+            goodsShipment = Some(
+              GoodsShipment(
+                consignment = Consignment(
+                  modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
+                  referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                  parentUcrId = Some(ParentUcrId("parentUcrId")),
+                  transportEquipment = Some(
+                    NonEmptyList.of(
+                      TransportEquipment(
+                        sequenceNumber = Some(SequenceNumber(1)),
+                        containerIdentificationNumber = Some(ContainerIdentificationNumber("1")),
+                        numberOfSeals = Some(NumberOfSeals(1)),
+                        seal = Some(
+                          NonEmptyList.one(
+                            Seal(
+                              sequenceNumber = Some(SequenceNumber(1)),
+                              sealIdentifier = Some(SealIdentifier("sealIdentifier1"))
+                            )
                           )
-                        )
-                      ),
-                      goodsReference = Some(
-                        NonEmptyList.one(
-                          GoodsReference(
-                            sequenceNumber = Some(SequenceNumber(1)),
-                            declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1))
-                          )
-                        )
-                      )
-                    ),
-                    TransportEquipment(
-                      sequenceNumber = Some(SequenceNumber(2)),
-                      containerIdentificationNumber = Some(ContainerIdentificationNumber("2")),
-                      numberOfSeals = Some(NumberOfSeals(1)),
-                      seal = Some(
-                        NonEmptyList.one(
-                          Seal(
-                            sequenceNumber = Some(SequenceNumber(2)),
-                            sealIdentifier = Some(SealIdentifier("sealIdentifier2"))
-                          )
-                        )
-                      ),
-                      goodsReference = Some(
-                        NonEmptyList.one(
-                          GoodsReference(
-                            sequenceNumber = Some(SequenceNumber(2)),
-                            declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(2))
-                          )
-                        )
-                      )
-                    )
-                  )
-                ),
-                locationOfGoods = LocationOfGoods(
-                  goodsLocationCode = GoodsLocationCode("glc")
-                ),
-                activeBorderTransportMeans = Some(
-                  ActiveBorderTransportMeans(
-                    typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
-                    identificationNumber = Some(IdentificationNumber("identificationNumber")),
-                    nationality = Some(Nationality("nationality"))
-                  )
-                ),
-                transportDocument = Some(
-                  NonEmptyList.of(
-                    TransportDocument(
-                      sequenceNumber = Some(SequenceNumber(1)),
-                      transportDocumentType = Some(TransportDocumentType("ABC1")),
-                      referenceNumber = Some(ReferenceNumber("referenceNumber1"))
-                    ),
-                    TransportDocument(
-                      sequenceNumber = Some(SequenceNumber(2)),
-                      transportDocumentType = Some(TransportDocumentType("ABC2")),
-                      referenceNumber = Some(ReferenceNumber("referenceNumber2"))
-                    )
-                  )
-                )
-              ),
-              goodsItem = Some(
-                NonEmptyList.of(
-                  GoodsItem(
-                    declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1)),
-                    commodity = Commodity(
-                      goodsMeasure = GoodsMeasure(
-                        grossMass = GrossMass(100.55),
-                        netMass = NetMass(80.45)
-                      )
-                    ),
-                    referenceNumberUcr = Some(ReferenceNumberUcr("referenceNumberUcr")),
-                    packaging = Some(
-                      NonEmptyList.of(
-                        Packaging(
-                          sequenceNumber = Some(SequenceNumber(1)),
-                          typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
-                          numberOfPackages = Some(NumberOfPackages(1)),
-                          shippingMarks = Some(ShippingMarks("shippingMarks"))
                         ),
-                        Packaging(
-                          sequenceNumber = Some(SequenceNumber(2)),
-                          typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
-                          numberOfPackages = Some(NumberOfPackages(1)),
-                          shippingMarks = Some(ShippingMarks("shippingMarks"))
+                        goodsReference = Some(
+                          NonEmptyList.one(
+                            GoodsReference(
+                              sequenceNumber = Some(SequenceNumber(1)),
+                              declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1))
+                            )
+                          )
+                        )
+                      ),
+                      TransportEquipment(
+                        sequenceNumber = Some(SequenceNumber(2)),
+                        containerIdentificationNumber = Some(ContainerIdentificationNumber("2")),
+                        numberOfSeals = Some(NumberOfSeals(1)),
+                        seal = Some(
+                          NonEmptyList.one(
+                            Seal(
+                              sequenceNumber = Some(SequenceNumber(2)),
+                              sealIdentifier = Some(SealIdentifier("sealIdentifier2"))
+                            )
+                          )
+                        ),
+                        goodsReference = Some(
+                          NonEmptyList.one(
+                            GoodsReference(
+                              sequenceNumber = Some(SequenceNumber(2)),
+                              declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(2))
+                            )
+                          )
                         )
                       )
                     )
                   ),
-                  GoodsItem(
-                    declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(2)),
-                    commodity = Commodity(
-                      goodsMeasure = GoodsMeasure(
-                        grossMass = GrossMass(100.55),
-                        netMass = NetMass(80.45)
+                  locationOfGoods = LocationOfGoods(
+                    typeOfLocation = TypeOfLocation("typeOfLocation"),
+                    qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
+                    authorisationNumber = Some(AuthorisationNumber("authorisationNumber")),
+                    additionalIdentifier = Some(AdditionalIdentifier("additionalIdentifier")),
+                    unLocode = Some(UnLocode("unLocode"))
+                  ),
+                  activeBorderTransportMeans = Some(
+                    ActiveBorderTransportMeans(
+                      typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
+                      identificationNumber = Some(IdentificationNumber("identificationNumber")),
+                      nationality = Some(Nationality("nationality"))
+                    )
+                  ),
+                  transportDocument = Some(
+                    NonEmptyList.of(
+                      TransportDocument(
+                        sequenceNumber = Some(SequenceNumber(1)),
+                        transportDocumentType = Some(TransportDocumentType("ABC1")),
+                        referenceNumber = Some(ReferenceNumber("referenceNumber1"))
+                      ),
+                      TransportDocument(
+                        sequenceNumber = Some(SequenceNumber(2)),
+                        transportDocumentType = Some(TransportDocumentType("ABC2")),
+                        referenceNumber = Some(ReferenceNumber("referenceNumber2"))
+                      )
+                    )
+                  )
+                ),
+                goodsItem = Some(
+                  NonEmptyList.of(
+                    GoodsItem(
+                      declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1)),
+                      commodity = Commodity(
+                        goodsMeasure = GoodsMeasure(
+                          grossMass = GrossMass(100.55),
+                          netMass = NetMass(80.45)
+                        )
+                      ),
+                      referenceNumberUcr = Some(ReferenceNumberUcr("referenceNumberUcr")),
+                      packaging = Some(
+                        NonEmptyList.of(
+                          Packaging(
+                            sequenceNumber = Some(SequenceNumber(1)),
+                            typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
+                            numberOfPackages = Some(NumberOfPackages(1)),
+                            shippingMarks = Some(ShippingMarks("shippingMarks"))
+                          ),
+                          Packaging(
+                            sequenceNumber = Some(SequenceNumber(2)),
+                            typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
+                            numberOfPackages = Some(NumberOfPackages(1)),
+                            shippingMarks = Some(ShippingMarks("shippingMarks"))
+                          )
+                        )
                       )
                     ),
-                    referenceNumberUcr = Some(ReferenceNumberUcr("referenceNumberUcr")),
-                    packaging = Some(
-                      NonEmptyList.of(
-                        Packaging(
-                          sequenceNumber = Some(SequenceNumber(3)),
-                          typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
-                          numberOfPackages = Some(NumberOfPackages(1)),
-                          shippingMarks = Some(ShippingMarks("shippingMarks"))
-                        ),
-                        Packaging(
-                          sequenceNumber = Some(SequenceNumber(4)),
-                          typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
-                          numberOfPackages = Some(NumberOfPackages(1)),
-                          shippingMarks = Some(ShippingMarks("shippingMarks"))
+                    GoodsItem(
+                      declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(2)),
+                      commodity = Commodity(
+                        goodsMeasure = GoodsMeasure(
+                          grossMass = GrossMass(100.55),
+                          netMass = NetMass(80.45)
+                        )
+                      ),
+                      referenceNumberUcr = Some(ReferenceNumberUcr("referenceNumberUcr")),
+                      packaging = Some(
+                        NonEmptyList.of(
+                          Packaging(
+                            sequenceNumber = Some(SequenceNumber(3)),
+                            typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
+                            numberOfPackages = Some(NumberOfPackages(1)),
+                            shippingMarks = Some(ShippingMarks("shippingMarks"))
+                          ),
+                          Packaging(
+                            sequenceNumber = Some(SequenceNumber(4)),
+                            typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
+                            numberOfPackages = Some(NumberOfPackages(1)),
+                            shippingMarks = Some(ShippingMarks("shippingMarks"))
+                          )
                         )
                       )
                     )
@@ -518,132 +565,141 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
               discrepanciesExist = DiscrepanciesExist(true),
               splitIndicator = SplitIndicator(true)
             ),
-            goodsShipment = GoodsShipment(
-              consignment = Consignment(
-                modeOfTransportAtTheBorder = None,
-                referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-                parentUcrId = None,
-                transportEquipment = Some(
-                  NonEmptyList.of(
-                    TransportEquipment(
-                      sequenceNumber = None,
-                      containerIdentificationNumber = None,
-                      numberOfSeals = None,
-                      seal = Some(
-                        NonEmptyList.one(
-                          Seal(
-                            sequenceNumber = None,
-                            sealIdentifier = None
+            customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+              referenceNumber = ReferenceNumber("referenceNumber")
+            ),
+            goodsShipment = Some(
+              GoodsShipment(
+                consignment = Consignment(
+                  modeOfTransportAtTheBorder = None,
+                  referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                  parentUcrId = None,
+                  transportEquipment = Some(
+                    NonEmptyList.of(
+                      TransportEquipment(
+                        sequenceNumber = None,
+                        containerIdentificationNumber = None,
+                        numberOfSeals = None,
+                        seal = Some(
+                          NonEmptyList.one(
+                            Seal(
+                              sequenceNumber = None,
+                              sealIdentifier = None
+                            )
                           )
-                        )
-                      ),
-                      goodsReference = Some(
-                        NonEmptyList.one(
-                          GoodsReference(
-                            sequenceNumber = None,
-                            declarationGoodsItemNumber = None
-                          )
-                        )
-                      )
-                    ),
-                    TransportEquipment(
-                      sequenceNumber = None,
-                      containerIdentificationNumber = None,
-                      numberOfSeals = None,
-                      seal = Some(
-                        NonEmptyList.one(
-                          Seal(
-                            sequenceNumber = None,
-                            sealIdentifier = None
-                          )
-                        )
-                      ),
-                      goodsReference = Some(
-                        NonEmptyList.one(
-                          GoodsReference(
-                            sequenceNumber = None,
-                            declarationGoodsItemNumber = None
-                          )
-                        )
-                      )
-                    )
-                  )
-                ),
-                locationOfGoods = LocationOfGoods(
-                  goodsLocationCode = GoodsLocationCode("glc")
-                ),
-                activeBorderTransportMeans = Some(
-                  ActiveBorderTransportMeans(
-                    typeOfIdentification = None,
-                    identificationNumber = None,
-                    nationality = None
-                  )
-                ),
-                transportDocument = Some(
-                  NonEmptyList.of(
-                    TransportDocument(
-                      sequenceNumber = None,
-                      transportDocumentType = None,
-                      referenceNumber = None
-                    ),
-                    TransportDocument(
-                      sequenceNumber = None,
-                      transportDocumentType = None,
-                      referenceNumber = None
-                    )
-                  )
-                )
-              ),
-              goodsItem = Some(
-                NonEmptyList.of(
-                  GoodsItem(
-                    declarationGoodsItemNumber = None,
-                    commodity = Commodity(
-                      goodsMeasure = GoodsMeasure(
-                        grossMass = GrossMass(100.55),
-                        netMass = NetMass(80.45)
-                      )
-                    ),
-                    referenceNumberUcr = None,
-                    packaging = Some(
-                      NonEmptyList.of(
-                        Packaging(
-                          sequenceNumber = None,
-                          typeOfPackages = None,
-                          numberOfPackages = None,
-                          shippingMarks = None
                         ),
-                        Packaging(
-                          sequenceNumber = None,
-                          typeOfPackages = None,
-                          numberOfPackages = None,
-                          shippingMarks = None
+                        goodsReference = Some(
+                          NonEmptyList.one(
+                            GoodsReference(
+                              sequenceNumber = None,
+                              declarationGoodsItemNumber = None
+                            )
+                          )
+                        )
+                      ),
+                      TransportEquipment(
+                        sequenceNumber = None,
+                        containerIdentificationNumber = None,
+                        numberOfSeals = None,
+                        seal = Some(
+                          NonEmptyList.one(
+                            Seal(
+                              sequenceNumber = None,
+                              sealIdentifier = None
+                            )
+                          )
+                        ),
+                        goodsReference = Some(
+                          NonEmptyList.one(
+                            GoodsReference(
+                              sequenceNumber = None,
+                              declarationGoodsItemNumber = None
+                            )
+                          )
                         )
                       )
                     )
                   ),
-                  GoodsItem(
-                    declarationGoodsItemNumber = None,
-                    commodity = Commodity(
-                      goodsMeasure = GoodsMeasure(
-                        grossMass = GrossMass(100.55),
-                        netMass = NetMass(80.45)
+                  locationOfGoods = LocationOfGoods(
+                    typeOfLocation = TypeOfLocation("typeOfLocation"),
+                    qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
+                    authorisationNumber = None,
+                    additionalIdentifier = None,
+                    unLocode = None
+                  ),
+                  activeBorderTransportMeans = Some(
+                    ActiveBorderTransportMeans(
+                      typeOfIdentification = None,
+                      identificationNumber = None,
+                      nationality = None
+                    )
+                  ),
+                  transportDocument = Some(
+                    NonEmptyList.of(
+                      TransportDocument(
+                        sequenceNumber = None,
+                        transportDocumentType = None,
+                        referenceNumber = None
+                      ),
+                      TransportDocument(
+                        sequenceNumber = None,
+                        transportDocumentType = None,
+                        referenceNumber = None
+                      )
+                    )
+                  )
+                ),
+                goodsItem = Some(
+                  NonEmptyList.of(
+                    GoodsItem(
+                      declarationGoodsItemNumber = None,
+                      commodity = Commodity(
+                        goodsMeasure = GoodsMeasure(
+                          grossMass = GrossMass(100.55),
+                          netMass = NetMass(80.45)
+                        )
+                      ),
+                      referenceNumberUcr = None,
+                      packaging = Some(
+                        NonEmptyList.of(
+                          Packaging(
+                            sequenceNumber = None,
+                            typeOfPackages = None,
+                            numberOfPackages = None,
+                            shippingMarks = None
+                          ),
+                          Packaging(
+                            sequenceNumber = None,
+                            typeOfPackages = None,
+                            numberOfPackages = None,
+                            shippingMarks = None
+                          )
+                        )
                       )
                     ),
-                    referenceNumberUcr = None,
-                    packaging = Some(
-                      NonEmptyList.of(
-                        Packaging(
-                          sequenceNumber = None,
-                          typeOfPackages = None,
-                          numberOfPackages = None,
-                          shippingMarks = None
-                        ),
-                        Packaging(
-                          sequenceNumber = None,
-                          typeOfPackages = None,
-                          numberOfPackages = None,
-                          shippingMarks = None
+                    GoodsItem(
+                      declarationGoodsItemNumber = None,
+                      commodity = Commodity(
+                        goodsMeasure = GoodsMeasure(
+                          grossMass = GrossMass(100.55),
+                          netMass = NetMass(80.45)
+                        )
+                      ),
+                      referenceNumberUcr = None,
+                      packaging = Some(
+                        NonEmptyList.of(
+                          Packaging(
+                            sequenceNumber = None,
+                            typeOfPackages = None,
+                            numberOfPackages = None,
+                            shippingMarks = None
+                          ),
+                          Packaging(
+                            sequenceNumber = None,
+                            typeOfPackages = None,
+                            numberOfPackages = None,
+                            shippingMarks = None
+                          )
                         )
                       )
                     )
@@ -670,24 +726,56 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
               discrepanciesExist = DiscrepanciesExist(true),
               splitIndicator = SplitIndicator(true)
             ),
-            goodsShipment = GoodsShipment(
-              consignment = Consignment(
-                modeOfTransportAtTheBorder = None,
-                referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-                parentUcrId = None,
-                transportEquipment = None,
-                locationOfGoods = LocationOfGoods(
-                  goodsLocationCode = GoodsLocationCode("glc")
+            customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+              referenceNumber = ReferenceNumber("referenceNumber")
+            ),
+            goodsShipment = Some(
+              GoodsShipment(
+                consignment = Consignment(
+                  modeOfTransportAtTheBorder = None,
+                  referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                  parentUcrId = None,
+                  transportEquipment = None,
+                  locationOfGoods = LocationOfGoods(
+                    typeOfLocation = TypeOfLocation("typeOfLocation"),
+                    qualifierOfIdentification = QualifierOfIdentification("qualifierOfIdentification"),
+                    authorisationNumber = None,
+                    additionalIdentifier = None,
+                    unLocode = None
+                  ),
+                  activeBorderTransportMeans = None,
+                  transportDocument = None
                 ),
-                activeBorderTransportMeans = None,
-                transportDocument = None
-              ),
-              goodsItem = None
+                goodsItem = None
+              )
             )
           )
         end aesIE507Message
 
         TestData.ValidAesIE507Xml.noGoodsShipmentChildrenOptionals
+          .as[AesIE507Message]
+          .toEither
+          .value shouldBe aesIE507Message
+      }
+
+      "when GoodsShipment is missing" in {
+        val aesIE507Message: AesIE507Message =
+          AesIE507Message(
+            submissionId = None,
+            exportOperation = ExportOperation(
+              exportOperationType = ExportOperationType.Standard,
+              mrn = Mrn("mrn"),
+              discrepanciesExist = DiscrepanciesExist(true),
+              splitIndicator = SplitIndicator(true)
+            ),
+            customsOfficeOfExitActual = CustomsOfficeOfExitActual(
+              referenceNumber = ReferenceNumber("referenceNumber")
+            ),
+            goodsShipment = None
+          )
+        end aesIE507Message
+
+        TestData.ValidAesIE507Xml.noGoodsShipment
           .as[AesIE507Message]
           .toEither
           .value shouldBe aesIE507Message
@@ -703,8 +791,10 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
             XmlReaderError.Missing("/ExportOperation/MRN"),
             XmlReaderError.Missing("/ExportOperation/discrepanciesExist"),
             XmlReaderError.Missing("/ExportOperation/splitIndicator"),
+            XmlReaderError.Missing("/CustomsOfficeOfExitActual/referenceNumber"),
             XmlReaderError.Missing("/GoodsShipment/Consignment/referenceNumberUCR"),
-            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/goodsLocationCode"),
+            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/typeOfLocation"),
+            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/qualifierOfIdentification"),
             XmlReaderError.Missing("/GoodsShipment/GoodsItem/[0]/Commodity/GoodsMeasure")
           )
 
@@ -719,6 +809,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
         val errors: NonEmptyList[XmlReaderError] =
           NonEmptyList.of(
             XmlReaderError.Missing("/ExportOperation"),
+            XmlReaderError.Missing("/CustomsOfficeOfExitActual"),
             XmlReaderError.Missing("/GoodsShipment/Consignment/referenceNumberUCR"),
             XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods"),
             XmlReaderError.Missing("/GoodsShipment/GoodsItem/[0]/Commodity")
@@ -735,6 +826,7 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
         val errors: NonEmptyList[XmlReaderError] =
           NonEmptyList.of(
             XmlReaderError.Missing("/ExportOperation"),
+            XmlReaderError.Missing("/CustomsOfficeOfExitActual"),
             XmlReaderError.Missing("/GoodsShipment/Consignment")
           )
 
@@ -771,7 +863,6 @@ class AesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues:
               "/GoodsShipment/Consignment/TransportEquipment/[1]/GoodsReference/[0]/declarationGoodsItemNumber",
               "Failed to parse 'two' to Int"
             ),
-            XmlReaderError.Missing("/GoodsShipment/Consignment/LocationOfGoods/goodsLocationCode"),
             XmlReaderError.ParseError("/GoodsShipment/Consignment/TransportDocument/[0]/sequenceNumber", "Failed to parse 'one' to Int"),
             XmlReaderError.ParseError("/GoodsShipment/Consignment/TransportDocument/[1]/sequenceNumber", "Failed to parse 'two' to Int"),
             XmlReaderError.ParseError("/GoodsShipment/GoodsItem/[0]/declarationGoodsItemNumber", "Failed to parse 'one' to Int"),

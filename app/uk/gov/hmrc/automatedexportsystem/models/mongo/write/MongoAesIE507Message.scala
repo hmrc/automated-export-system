@@ -19,18 +19,20 @@ package uk.gov.hmrc.automatedexportsystem.models.mongo.write
 import cats.data.NonEmptyList
 import play.api.libs.json.{Format, Json}
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.SubmissionId
 import uk.gov.hmrc.automatedexportsystem.models.notification.NotificationEvent
 
 import java.time.Instant
 
 final case class MongoAesIE507Message(
-  submissionId:    SubmissionId,
-  eoriNumber:      EoriNumber,
-  createdAt:       Instant,
-  updatedAt:       Instant,
-  exportOperation: ExportOperation,
-  goodsShipment:   GoodsShipment,
-  metadata:        NonEmptyList[NotificationEvent]
+  submissionId:              SubmissionId,
+  eoriNumber:                EoriNumber,
+  createdAt:                 Instant,
+  updatedAt:                 Instant,
+  exportOperation:           ExportOperation,
+  customsOfficeOfExitActual: CustomsOfficeOfExitActual,
+  goodsShipment:             Option[GoodsShipment],
+  metadata:                  NonEmptyList[NotificationEvent]
 )
 
 object MongoAesIE507Message:
