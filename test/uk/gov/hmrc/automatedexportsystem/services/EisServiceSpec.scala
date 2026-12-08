@@ -17,7 +17,7 @@
 package uk.gov.hmrc.automatedexportsystem.services
 
 import helpers.EitherTFutureOps.{toEitherTLeft, toEitherTRight}
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.when
 import org.scalatest.EitherValues
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.freespec.AnyFreeSpecLike
@@ -27,8 +27,9 @@ import uk.gov.hmrc.automatedexportsystem.config.AppConfig
 import uk.gov.hmrc.automatedexportsystem.connectors.EisConnector
 import uk.gov.hmrc.automatedexportsystem.errors.{ConnectorError, EisServiceError}
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.{AesIE507Message, SubmissionId}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.*
+import uk.gov.hmrc.automatedexportsystem.models.codelists.*
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request, EisIE507RequestHeaders, SourceFaultDetail}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
 import uk.gov.hmrc.http.HeaderCarrier
@@ -51,6 +52,29 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
       HttpHeader.Authorization(s"Bearer $eisToken")
     val dateHeader: HttpHeader.Date = HttpHeader.Date("date")
 
+    val glc: GoodsLocationCode = GoodsLocationCode("GBAUBELBELGVM")
+
+    val customsOfficeOfExitActual: CustomsOfficeOfExitActual = CustomsOfficeOfExitActual(
+      referenceNumber = ReferenceNumber("referenceNumber")
+    )
+
+    val glcCodeListEntry: GlcCodeListEntry =
+      GlcCodeListEntry(
+        GlcLocationCode(TestData.glc.value),
+        GlcLocation("glcLocation"),
+        GlcDescription("glcDescription"),
+        GlcOfficeOfExitName("glcOfficeOfExitName"),
+        GlcOfficeOfExit(customsOfficeOfExitActual.referenceNumber.value)
+      )
+
+    val typeOfLocation = TypeOfLocation("A")
+    val qualifierOfIdentification: QualifierOfIdentification =
+      QualifierOfIdentification("U")
+    val unLocode: UnLocode = UnLocode("BELBELGVM")
+
+    val glcSplit: (TypeOfLocation, QualifierOfIdentification, UnLocode) =
+      (typeOfLocation, qualifierOfIdentification, unLocode)
+
     val aesIE507Message: AesIE507Message =
       AesIE507Message(
         submissionId = Some(SubmissionId(id)),
@@ -60,10 +84,18 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = None
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(goodsLocationCode = glc),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItem = None
+        )
       )
 
     val eisIE507Request: EisIE507Request =
@@ -88,10 +120,25 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
               discrepanciesExist = DiscrepanciesExist(false),
               splitIndicator = SplitIndicator(true)
             ),
-            customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-              referenceNumber = ReferenceNumber("referenceNumber")
-            ),
-            goodsShipment = None
+            customsOfficeOfExitActual = customsOfficeOfExitActual,
+            goodsShipment = GoodsShipmentEis(
+              consignment = ConsignmentEis(
+                modeOfTransportAtTheBorder = None,
+                referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+                parentUcrId = None,
+                transportEquipment = None,
+                locationOfGoods = LocationOfGoodsEis(
+                  typeOfLocation = typeOfLocation,
+                  qualifierOfIdentification = qualifierOfIdentification,
+                  authorisationNumber = None,
+                  additionalIdentifier = None,
+                  unLocode = Some(unLocode)
+                ),
+                activeBorderTransportMeans = None,
+                transportDocument = None
+              ),
+              goodsItem = None
+            )
           )
         )
       )
@@ -111,113 +158,155 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
 
   given hc: HeaderCarrier = HeaderCarrier()
 
-  val eisConnector:    EisConnector    = mock[EisConnector]
-  val eisIE507Factory: EisIE507Factory = mock[EisIE507Factory]
-  val appConfig:       AppConfig       = mock[AppConfig]
+  val eisConnector:       EisConnector       = mock[EisConnector]
+  val eisIE507Factory:    EisIE507Factory    = mock[EisIE507Factory]
+  val glcCodeListService: GlcCodeListService = mock[GlcCodeListService]
+  val appConfig:          AppConfig          = mock[AppConfig]
 
-  val eisService: EisService = EisService(eisConnector, eisIE507Factory, appConfig)
+  val eisService: EisService =
+    EisService(eisConnector, eisIE507Factory, glcCodeListService, appConfig)
 
   "EisService" - {
 
     ".submitMessage" - {
 
-      "should return nothing" - {
+      "when GLC is split successfully" - {
 
-        "when EisConnector returns nothing" in {
-          when(appConfig.eisToken).thenReturn(TestData.eisToken)
-          when(
-            eisIE507Factory.request(
-              TestData.aesIE507Message,
-              TestData.eoriNumber,
-              TestData.authorizationHeader,
-              TestData.correlationId
-            )
-          ).thenReturn(TestData.eisIE507Request)
+        "should return nothing" - {
 
-          when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
-            .thenReturn(Right(()).toEitherTRight[ConnectorError])
+          "when EisConnector returns nothing" in {
+            when(appConfig.eisToken).thenReturn(TestData.eisToken)
 
-          val result: Either[EisErrorResponse, Unit] = eisService
-            .submitMessage(
-              TestData.aesIE507Message,
-              TestData.eoriNumber,
-              TestData.correlationId
-            )
-            .value
-            .futureValue
-            .value
+            when(glcCodeListService.getEntryByCode(GlcLocationCode(TestData.glc.value)))
+              .thenReturn(Some(TestData.glcCodeListEntry))
 
-          result shouldBe Right(())
+            when(
+              eisIE507Factory.request(
+                TestData.aesIE507Message,
+                TestData.customsOfficeOfExitActual,
+                TestData.glcSplit,
+                TestData.eoriNumber,
+                TestData.authorizationHeader,
+                TestData.correlationId
+              )
+            ).thenReturn(TestData.eisIE507Request)
 
-          verify(eisIE507Factory).request(
-            TestData.aesIE507Message,
-            TestData.eoriNumber,
-            HttpHeader.Authorization("Bearer token"),
-            TestData.correlationId
-          )
+            when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
+              .thenReturn(Right(()).toEitherTRight[ConnectorError])
+
+            val result: Either[EisErrorResponse, Unit] = eisService
+              .submitMessage(
+                TestData.aesIE507Message,
+                TestData.eoriNumber,
+                TestData.correlationId
+              )
+              .value
+              .futureValue
+              .value
+
+            result shouldBe Right(())
+          }
+        }
+
+        "should return an EisErrorResponse" - {
+
+          "when EisConnector returns an EisErrorResponse" in {
+            when(appConfig.eisToken).thenReturn(TestData.eisToken)
+
+            when(glcCodeListService.getEntryByCode(GlcLocationCode(TestData.glc.value)))
+              .thenReturn(Some(TestData.glcCodeListEntry))
+
+            when(
+              eisIE507Factory.request(
+                TestData.aesIE507Message,
+                TestData.customsOfficeOfExitActual,
+                TestData.glcSplit,
+                TestData.eoriNumber,
+                TestData.authorizationHeader,
+                TestData.correlationId
+              )
+            ).thenReturn(TestData.eisIE507Request)
+
+            when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
+              .thenReturn(Left(TestData.eisErrorResponse).toEitherTRight[ConnectorError])
+
+            val result: Either[EisErrorResponse, Unit] = eisService
+              .submitMessage(
+                TestData.aesIE507Message,
+                TestData.eoriNumber,
+                TestData.correlationId
+              )
+              .value
+              .futureValue
+              .value
+
+            result shouldBe Left(TestData.eisErrorResponse)
+          }
+        }
+
+        "should return an EisServiceError" - {
+
+          "when EisConnector returns a ConnectorError" in {
+            when(appConfig.eisToken).thenReturn(TestData.eisToken)
+
+            when(glcCodeListService.getEntryByCode(GlcLocationCode(TestData.glc.value)))
+              .thenReturn(Some(TestData.glcCodeListEntry))
+
+            when(
+              eisIE507Factory.request(
+                TestData.aesIE507Message,
+                TestData.customsOfficeOfExitActual,
+                TestData.glcSplit,
+                TestData.eoriNumber,
+                TestData.authorizationHeader,
+                TestData.correlationId
+              )
+            ).thenReturn(TestData.eisIE507Request)
+
+            when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
+              .thenReturn(
+                ConnectorError
+                  .UnexpectedError("GET", "/", Exception())
+                  .toEitherTLeft[Either[EisErrorResponse, Unit]]
+              )
+
+            val eisServiceError: EisServiceError =
+              EisServiceError.SubmissionFailedError(
+                s"Failed to submit IE507 message to EIS. EORI: ${TestData.eoriNumber.value}, " +
+                  s"submissionId: ${TestData.id}"
+              )
+
+            val result: EisServiceError = eisService
+              .submitMessage(
+                TestData.aesIE507Message,
+                TestData.eoriNumber,
+                TestData.correlationId
+              )
+              .value
+              .futureValue
+              .left
+              .value
+
+            result shouldBe eisServiceError
+          }
         }
       }
 
-      "should return an EisErrorResponse" - {
+      "when GLC is in wrong format" in {
+        when(appConfig.eisToken).thenReturn(TestData.eisToken)
 
-        "when EisConnector returns an EisErrorResponse" in {
-          when(appConfig.eisToken).thenReturn(TestData.eisToken)
+        val eisServiceError: EisServiceError = EisServiceError.GlcWrongPattern
 
-          when(
-            eisIE507Factory.request(
-              TestData.aesIE507Message,
-              TestData.eoriNumber,
-              TestData.authorizationHeader,
-              TestData.correlationId
-            )
-          ).thenReturn(TestData.eisIE507Request)
-
-          when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
-            .thenReturn(Left(TestData.eisErrorResponse).toEitherTRight[ConnectorError])
-
-          val result: Either[EisErrorResponse, Unit] = eisService
+        val result: EisServiceError =
+          eisService
             .submitMessage(
-              TestData.aesIE507Message,
-              TestData.eoriNumber,
-              TestData.correlationId
-            )
-            .value
-            .futureValue
-            .value
-
-          result shouldBe Left(TestData.eisErrorResponse)
-        }
-      }
-
-      "should return an EisServiceError" - {
-
-        "when EisConnector returns a ConnectorError" in {
-          when(appConfig.eisToken).thenReturn(TestData.eisToken)
-          when(
-            eisIE507Factory.request(
-              TestData.aesIE507Message,
-              TestData.eoriNumber,
-              TestData.authorizationHeader,
-              TestData.correlationId
-            )
-          ).thenReturn(TestData.eisIE507Request)
-
-          when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
-            .thenReturn(
-              ConnectorError
-                .UnexpectedError("GET", "/", Exception())
-                .toEitherTLeft[Either[EisErrorResponse, Unit]]
-            )
-
-          val eisServiceError: EisServiceError =
-            EisServiceError.SubmissionFailedError(
-              s"Failed to submit IE507 message to EIS. EORI: ${TestData.eoriNumber.value}, " +
-                s"submissionId: ${TestData.id}"
-            )
-
-          val result: EisServiceError = eisService
-            .submitMessage(
-              TestData.aesIE507Message,
+              TestData.aesIE507Message.copy(
+                goodsShipment = TestData.aesIE507Message.goodsShipment.copy(consignment =
+                  TestData.aesIE507Message.goodsShipment.consignment.copy(
+                    locationOfGoods = LocationOfGoods(goodsLocationCode = GoodsLocationCode("glc"))
+                  )
+                )
+              ),
               TestData.eoriNumber,
               TestData.correlationId
             )
@@ -226,8 +315,7 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
             .left
             .value
 
-          result shouldBe eisServiceError
-        }
+        result shouldBe eisServiceError
       }
     }
   }

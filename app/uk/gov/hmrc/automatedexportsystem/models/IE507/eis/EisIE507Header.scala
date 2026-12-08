@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.automatedexportsystem.models.IE507.eis
 
-import uk.gov.hmrc.automatedexportsystem.models.IE507.EoriNumber
+import uk.gov.hmrc.automatedexportsystem.models.IE507.{EoriNumber, MessageIdentification, MessageRecipient, MessageSender, MessageType}
 import uk.gov.hmrc.automatedexportsystem.xml.XmlWriter.toXml
 import uk.gov.hmrc.automatedexportsystem.xml.{XmlRootTag, XmlWriter}
 

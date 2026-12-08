@@ -83,30 +83,7 @@
 								</xs:sequence>
 							</xs:complexType>
 						</xs:element>
-						<xs:element name="CustomsOfficeOfExitActual" minOccurs="1" maxOccurs="1">
-							<xs:annotation>
-								<xs:appinfo source="urn:hmrc:error-key">OFFICE_OF_EXIT</xs:appinfo>
-								<xs:documentation>
-									<description value="CUSTOMS OFFICE OF EXIT (ACTUAL)"/>
-									<optionality value="R"/>
-								</xs:documentation>
-							</xs:annotation>
-							<xs:complexType>
-								<xs:sequence>
-									<xs:element name="referenceNumber" type="UK_ReferenceNumberType" minOccurs="1" maxOccurs="1">
-										<xs:annotation>
-											<xs:appinfo source="urn:hmrc:error-key">OFFICE-OF_EXIT_REFERENCE</xs:appinfo>
-											<xs:documentation>
-												<description value="Reference Number"/>
-												<format value="an8"/>
-												<optionality value="R"/>
-											</xs:documentation>
-										</xs:annotation>
-									</xs:element>
-								</xs:sequence>
-							</xs:complexType>
-						</xs:element>
-						<xs:element name="GoodsShipment" minOccurs="0" maxOccurs="1">
+						<xs:element name="GoodsShipment" minOccurs="1" maxOccurs="1">
 							<xs:annotation>
 								<xs:appinfo source="urn:hmrc:error-key">GOODS_SHIPMENT</xs:appinfo>
 								<xs:documentation>
@@ -248,53 +225,12 @@
 													</xs:annotation>
 													<xs:complexType>
 														<xs:sequence>
-															<xs:element name="typeOfLocation" type="UK_A-ZOneChar" minOccurs="1" maxOccurs="1">
+															<xs:element name="goodsLocationCode" type="UK_GLCType" minOccurs="1" maxOccurs="1">
 																<xs:annotation>
-																	<xs:appinfo source="urn:hmrc:error-key">TYPE_OF_LOCATION</xs:appinfo>
+																	<xs:appinfo source="urn:hmrc:error-key">GLC</xs:appinfo>
 																	<xs:documentation>
-																		<description value="Type of location"/>
-																		<format value="a1"/>
+																		<description value="Goods Location Code"/>
 																		<optionality value="R"/>
-																	</xs:documentation>
-																</xs:annotation>
-															</xs:element>
-															<xs:element name="qualifierOfIdentification" type="UK_A-ZOneChar" minOccurs="1" maxOccurs="1">
-																<xs:annotation>
-																	<xs:appinfo source="urn:hmrc:error-key">LOCATION_QUALIFIER</xs:appinfo>
-																	<xs:documentation>
-																		<description value="Qualifier of identification"/>
-																		<format value="a1"/>
-																		<optionality value="R"/>
-																	</xs:documentation>
-																</xs:annotation>
-															</xs:element>
-															<xs:element name="authorisationNumber" type="UK_AlphaNumeric35NoSpacesType" minOccurs="0" maxOccurs="1">
-																<xs:annotation>
-																	<xs:appinfo source="urn:hmrc:error-key">AUTHORISATION_NUMBER</xs:appinfo>
-																	<xs:documentation>
-																		<description value="Authorisation number"/>
-																		<format value="an..35"/>
-																		<optionality value="O"/>
-																	</xs:documentation>
-																</xs:annotation>
-															</xs:element>
-															<xs:element name="additionalIdentifier" type="UK_AlphaNumeric4NoSpacesType" minOccurs="0" maxOccurs="1">
-																<xs:annotation>
-																	<xs:appinfo source="urn:hmrc:error-key">ADDITIONAL_IDENTIFIER</xs:appinfo>
-																	<xs:documentation>
-																		<description value="Additional identifier"/>
-																		<format value="an..4"/>
-																		<optionality value="O"/>
-																		<xsdBaseType value="AlphaNumeric4NoSpacesType"/>
-																	</xs:documentation>
-																</xs:annotation>
-															</xs:element>
-															<xs:element name="UNLocode" type="UK_AlphaNumeric17Type" minOccurs="0" maxOccurs="1">
-																<xs:annotation>
-																	<xs:documentation>
-																		<description value="UN LOCODE"/>
-																		<format value="an..17"/>
-																		<optionality value="O"/>
 																	</xs:documentation>
 																</xs:annotation>
 															</xs:element>
