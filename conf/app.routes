@@ -22,6 +22,7 @@ GET /codelist/transport-means uk.gov.hmrc.automatedexportsystem.controllers.Code
 
 GET /codelist/nationality uk.gov.hmrc.automatedexportsystem.controllers.CodeListJsonController.nationalities
 
+GET /codelist/glc uk.gov.hmrc.automatedexportsystem.controllers.GlcCodeListController.glcList
 # POST REQUESTS
 
 POST /cds/aesIE507Request/v1 uk.gov.hmrc.automatedexportsystem.controllers.IE507StubController.submit
