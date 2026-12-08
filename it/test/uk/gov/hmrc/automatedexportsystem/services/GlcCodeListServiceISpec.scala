@@ -34,7 +34,7 @@ class GlcCodeListServiceISpec extends AnyFreeSpecLike, Matchers, MockitoSugar:
 
   "GlcCodeListService" - {
 
-    "should fail fast at startup" - {
+    "should fail fast at app startup" - {
 
       "when the CsvLoader returns unsuccessfully" in new Setup {
         when(glcCodeListLoader.load(CsvResource.GlcCodeList))
