@@ -52,7 +52,7 @@ import java.util.UUID
 import scala.concurrent.Future
 import scala.xml.{Elem, NodeSeq}
 
-class SubmissionControllerITSpec extends BaseISpec:
+class SubmissionControllerISpec extends BaseISpec:
   trait Setup:
     val eori:            String        = "GB123456789000"
     val id1:             UUID          = UUID.fromString("6fb33641-6dc7-4a4f-adef-06238c13a317")

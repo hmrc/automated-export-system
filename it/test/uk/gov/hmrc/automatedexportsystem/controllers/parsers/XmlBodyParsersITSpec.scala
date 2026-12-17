@@ -132,7 +132,7 @@ class XmlBodyParsersITSpec extends AnyFreeSpecLike, Matchers, GuiceOneAppPerSuit
               <errorResponse>
                 <status>415</status>
                 <code>UNSUPPORTED_MEDIA_TYPE</code>
-                <message>Expecting xml body</message>
+                <message>The body of the request is not valid XML</message>
               </errorResponse>
 
             val resultContent: String = Helpers.contentAsString(result)

@@ -17,26 +17,41 @@
 package uk.gov.hmrc.automatedexportsystem.controllers.parsers
 
 import cats.syntax.either.*
-import play.api.mvc.{BodyParser, PlayBodyParsers}
+import play.api.mvc.{BodyParser, PlayBodyParsers, RequestHeader}
 import uk.gov.hmrc.automatedexportsystem.errors.RequestError
 import uk.gov.hmrc.automatedexportsystem.models.responses.AesErrorResponse.toErrorResponse
 
+import java.util.Locale
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.Future
+import scala.util.matching.Regex
 import scala.xml.NodeSeq
 
 @Singleton
 class XmlBodyParsers @Inject() (parsers: PlayBodyParsers):
+  private def isXmlContentType(request: RequestHeader): Boolean = {
+    val applicationXmlRegex: Regex = "application/.*\\+xml.*".r
+
+    request.contentType.exists { value =>
+      val lowerCaseValue: String = value.trim.toLowerCase(Locale.ENGLISH)
+
+      lowerCaseValue.startsWith("text/xml") || lowerCaseValue
+        .startsWith("application/xml") || applicationXmlRegex.matches(lowerCaseValue)
+    }
+  }
+
   def utf8: BodyParser[NodeSeq] =
     parsers.using(request =>
       request.mediaType
         .toRight(RequestError.MissingContentTypeHeader)
         .flatMap(_ =>
-          Either.cond(
-            request.charset.forall(_.equalsIgnoreCase("utf-8")),
-            parsers.xml,
-            RequestError.ContentTypeNotUtf8Error
-          )
+          if isXmlContentType(request) then
+            Either.cond(
+              request.charset.forall(_.equalsIgnoreCase("utf-8")),
+              parsers.xml,
+              RequestError.ContentTypeNotUtf8Error
+            )
+          else Left(RequestError.ExpectedXmlBodyError)
         )
         .valueOr(error => parsers.error(Future.successful(error.toErrorResponse.toResult)))
     )
