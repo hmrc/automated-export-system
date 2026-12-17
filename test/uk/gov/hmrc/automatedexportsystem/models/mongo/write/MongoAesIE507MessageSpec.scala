@@ -24,7 +24,6 @@ import org.scalatestplus.scalacheck.ScalaCheckDrivenPropertyChecks
 import play.api.libs.json.{JsValue, Json}
 import uk.gov.hmrc.automatedexportsystem.generators.MongoAesIE507MessageGenerator
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
-import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.SubmissionId
 import uk.gov.hmrc.automatedexportsystem.models.notification.{NotificationError, NotificationEvent, NotificationEventStatus}
 
 import java.time.Instant
@@ -48,83 +47,74 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = Some(
-          GoodsShipment(
-            consignment = Consignment(
-              modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
-              referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-              parentUcrId = Some(ParentUcrId("parentUcrId")),
-              transportEquipment = Some(
-                NonEmptyList.one(
-                  TransportEquipment(
-                    sequenceNumber = Some(SequenceNumber(1)),
-                    containerIdentificationNumber = Some(ContainerIdentificationNumber("some-number")),
-                    numberOfSeals = Some(NumberOfSeals(1)),
-                    seal = Some(
-                      NonEmptyList.one(
-                        Seal(
-                          sequenceNumber = Some(SequenceNumber(1)),
-                          sealIdentifier = Some(SealIdentifier("sealIdentifier"))
-                        )
-                      )
-                    ),
-                    goodsReference = Some(
-                      NonEmptyList.one(
-                        GoodsReference(
-                          sequenceNumber = Some(SequenceNumber(1)),
-                          declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1))
-                        )
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = Some(ParentUcrId("parentUcrId")),
+            transportEquipment = Some(
+              NonEmptyList.one(
+                TransportEquipment(
+                  sequenceNumber = Some(SequenceNumber(1)),
+                  containerIdentificationNumber = Some(ContainerIdentificationNumber("some-number")),
+                  numberOfSeals = Some(NumberOfSeals(1)),
+                  seal = Some(
+                    NonEmptyList.one(
+                      Seal(
+                        sequenceNumber = Some(SequenceNumber(1)),
+                        sealIdentifier = Some(SealIdentifier("sealIdentifier"))
                       )
                     )
-                  )
-                )
-              ),
-              locationOfGoods = LocationOfGoods(
-                typeOfLocation = TypeOfLocation("typeOfLocation"),
-                qualifierOfIdentification = QualifierOfIdentification("qualifierIdentification"),
-                authorisationNumber = Some(AuthorisationNumber("authorisationNumber")),
-                additionalIdentifier = Some(AdditionalIdentifier("additionalIdentifier")),
-                unLocode = Some(UnLocode("unLocode"))
-              ),
-              activeBorderTransportMeans = Some(
-                ActiveBorderTransportMeans(
-                  typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
-                  identificationNumber = Some(IdentificationNumber("identificationNumber")),
-                  nationality = Some(Nationality("nationality"))
-                )
-              ),
-              transportDocument = Some(
-                NonEmptyList.one(
-                  TransportDocument(
-                    sequenceNumber = Some(SequenceNumber(1)),
-                    transportDocumentType = Some(TransportDocumentType("ABC1")),
-                    referenceNumber = Some(ReferenceNumber("referenceNumber"))
+                  ),
+                  goodsReference = Some(
+                    NonEmptyList.one(
+                      GoodsReference(
+                        sequenceNumber = Some(SequenceNumber(1)),
+                        declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1))
+                      )
+                    )
                   )
                 )
               )
             ),
-            goodsItem = Some(
+            locationOfGoods = LocationOfGoods(
+              goodsLocationCode = GoodsLocationCode("glc")
+            ),
+            activeBorderTransportMeans = Some(
+              ActiveBorderTransportMeans(
+                typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
+                identificationNumber = Some(IdentificationNumber("identificationNumber")),
+                nationality = Some(Nationality("nationality"))
+              )
+            ),
+            transportDocument = Some(
               NonEmptyList.one(
-                GoodsItem(
-                  referenceNumberUcr = None,
-                  declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1)),
-                  commodity = Commodity(
-                    goodsMeasure = GoodsMeasure(
-                      grossMass = GrossMass(100.55),
-                      netMass = NetMass(80.45)
-                    )
-                  ),
-                  packaging = Some(
-                    NonEmptyList.one(
-                      Packaging(
-                        sequenceNumber = Some(SequenceNumber(1)),
-                        typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
-                        numberOfPackages = Some(NumberOfPackages(1)),
-                        shippingMarks = Some(ShippingMarks("shippingMarks"))
-                      )
+                TransportDocument(
+                  sequenceNumber = Some(SequenceNumber(1)),
+                  transportDocumentType = Some(TransportDocumentType("ABC1")),
+                  referenceNumber = Some(ReferenceNumber("referenceNumber"))
+                )
+              )
+            )
+          ),
+          goodsItem = Some(
+            NonEmptyList.one(
+              GoodsItem(
+                referenceNumberUcr = None,
+                declarationGoodsItemNumber = Some(DeclarationGoodsItemNumber(1)),
+                commodity = Commodity(
+                  goodsMeasure = GoodsMeasure(
+                    grossMass = GrossMass(100.55),
+                    netMass = NetMass(80.45)
+                  )
+                ),
+                packaging = Some(
+                  NonEmptyList.one(
+                    Packaging(
+                      sequenceNumber = Some(SequenceNumber(1)),
+                      typeOfPackages = Some(TypeOfPackages("typeOfPackages")),
+                      numberOfPackages = Some(NumberOfPackages(1)),
+                      shippingMarks = Some(ShippingMarks("shippingMarks"))
                     )
                   )
                 )
@@ -174,9 +164,6 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |    "discrepanciesExist" : false,
           |    "splitIndicator" : true
           |  },
-          |  "customsOfficeOfExitActual" : {
-          |    "referenceNumber" : "referenceNumber"
-          |  },
           |  "goodsShipment" : {
           |    "consignment" : {
           |      "modeOfTransportAtTheBorder" : 1,
@@ -196,11 +183,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |        } ]
           |      } ],
           |      "locationOfGoods" : {
-          |        "typeOfLocation" : "typeOfLocation",
-          |        "qualifierOfIdentification" : "qualifierIdentification",
-          |        "authorisationNumber" : "authorisationNumber",
-          |        "additionalIdentifier" : "additionalIdentifier",
-          |        "unLocode" : "unLocode"
+          |        "goodsLocationCode" : "glc"
           |      },
           |      "activeBorderTransportMeans" : {
           |        "typeOfIdentification" : "typeOfIdentification",
@@ -253,91 +236,6 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |}
           |""".stripMargin)
 
-    val mongoAesIE507MessageNoOptionalGoodsShipment: MongoAesIE507Message =
-      MongoAesIE507Message(
-        submissionId = SubmissionId(id),
-        eoriNumber = EoriNumber("eoriNumber"),
-        createdAt = Instant.ofEpochMilli(instant),
-        updatedAt = Instant.ofEpochMilli(instant),
-        exportOperation = ExportOperation(
-          exportOperationType = ExportOperationType.Standard,
-          mrn = Mrn("mrn"),
-          discrepanciesExist = DiscrepanciesExist(false),
-          splitIndicator = SplitIndicator(true)
-        ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = None,
-        metadata = NonEmptyList.one(
-          NotificationEvent(
-            correlationId = CorrelationId("correlationId"),
-            dateCreated = Instant.ofEpochMilli(instant),
-            dateUpdated = Instant.ofEpochMilli(instant),
-            isPending = false,
-            status = NotificationEventStatus.Awaiting,
-            errors = Some(
-              NonEmptyList.one(
-                NotificationError(
-                  code = "code",
-                  description = "description",
-                  path = Some("path"),
-                  originalValue = Some("originalValue")
-                )
-              )
-            )
-          )
-        )
-      )
-
-    val mongoAesIE507MessageNoOptionalGoodsShipmentJson: JsValue =
-      Json.parse(s"""
-          |{
-          |  "submissionId" : "6fb33641-6dc7-4a4f-adef-06238c13a317",
-          |  "eoriNumber" : "eoriNumber",
-          |  "createdAt" : {
-          |    "$$date" : {
-          |      "$$numberLong" : "$instant"
-          |    }
-          |  },
-          |  "updatedAt" : {
-          |    "$$date" : {
-          |      "$$numberLong" : "$instant"
-          |    }
-          |  },
-          |  "exportOperation" : {
-          |    "exportOperationType" : 1,
-          |    "mrn" : "mrn",
-          |    "discrepanciesExist" : false,
-          |    "splitIndicator" : true
-          |  },
-          |  "customsOfficeOfExitActual" : {
-          |    "referenceNumber" : "referenceNumber"
-          |  },
-          |  "metadata" : [ {
-          |    "correlationId" : "correlationId",
-          |    "dateCreated" : {
-          |      "$$date" : {
-          |        "$$numberLong" : "$instant"
-          |      }
-          |    },
-          |    "dateUpdated" : {
-          |      "$$date" : {
-          |        "$$numberLong" : "$instant"
-          |      }
-          |    },
-          |    "isPending" : false,
-          |    "status" : 0,
-          |    "errors" : [ {
-          |      "code" : "code",
-          |      "description" : "description",
-          |      "path" : "path",
-          |      "originalValue": "originalValue"
-          |    } ]
-          |  } ]
-          |}
-          |""".stripMargin)
-
     val mongoAesIE507MessageNoObjOptionals: MongoAesIE507Message =
       MongoAesIE507Message(
         submissionId = SubmissionId(id),
@@ -350,83 +248,74 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = Some(
-          GoodsShipment(
-            consignment = Consignment(
-              modeOfTransportAtTheBorder = None,
-              referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-              parentUcrId = None,
-              transportEquipment = Some(
-                NonEmptyList.one(
-                  TransportEquipment(
-                    sequenceNumber = None,
-                    containerIdentificationNumber = None,
-                    numberOfSeals = None,
-                    seal = Some(
-                      NonEmptyList.one(
-                        Seal(
-                          sequenceNumber = None,
-                          sealIdentifier = None
-                        )
-                      )
-                    ),
-                    goodsReference = Some(
-                      NonEmptyList.one(
-                        GoodsReference(
-                          sequenceNumber = None,
-                          declarationGoodsItemNumber = None
-                        )
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = None,
+            transportEquipment = Some(
+              NonEmptyList.one(
+                TransportEquipment(
+                  sequenceNumber = None,
+                  containerIdentificationNumber = None,
+                  numberOfSeals = None,
+                  seal = Some(
+                    NonEmptyList.one(
+                      Seal(
+                        sequenceNumber = None,
+                        sealIdentifier = None
                       )
                     )
-                  )
-                )
-              ),
-              locationOfGoods = LocationOfGoods(
-                typeOfLocation = TypeOfLocation("typeOfLocation"),
-                qualifierOfIdentification = QualifierOfIdentification("qualifierIdentification"),
-                authorisationNumber = None,
-                additionalIdentifier = None,
-                unLocode = None
-              ),
-              activeBorderTransportMeans = Some(
-                ActiveBorderTransportMeans(
-                  typeOfIdentification = None,
-                  identificationNumber = None,
-                  nationality = None
-                )
-              ),
-              transportDocument = Some(
-                NonEmptyList.one(
-                  TransportDocument(
-                    sequenceNumber = None,
-                    transportDocumentType = None,
-                    referenceNumber = None
+                  ),
+                  goodsReference = Some(
+                    NonEmptyList.one(
+                      GoodsReference(
+                        sequenceNumber = None,
+                        declarationGoodsItemNumber = None
+                      )
+                    )
                   )
                 )
               )
             ),
-            goodsItem = Some(
+            locationOfGoods = LocationOfGoods(
+              goodsLocationCode = GoodsLocationCode("glc")
+            ),
+            activeBorderTransportMeans = Some(
+              ActiveBorderTransportMeans(
+                typeOfIdentification = None,
+                identificationNumber = None,
+                nationality = None
+              )
+            ),
+            transportDocument = Some(
               NonEmptyList.one(
-                GoodsItem(
-                  referenceNumberUcr = None,
-                  declarationGoodsItemNumber = None,
-                  commodity = Commodity(
-                    goodsMeasure = GoodsMeasure(
-                      grossMass = GrossMass(100.55),
-                      netMass = NetMass(80.45)
-                    )
-                  ),
-                  packaging = Some(
-                    NonEmptyList.one(
-                      Packaging(
-                        sequenceNumber = None,
-                        typeOfPackages = None,
-                        numberOfPackages = None,
-                        shippingMarks = None
-                      )
+                TransportDocument(
+                  sequenceNumber = None,
+                  transportDocumentType = None,
+                  referenceNumber = None
+                )
+              )
+            )
+          ),
+          goodsItem = Some(
+            NonEmptyList.one(
+              GoodsItem(
+                referenceNumberUcr = None,
+                declarationGoodsItemNumber = None,
+                commodity = Commodity(
+                  goodsMeasure = GoodsMeasure(
+                    grossMass = GrossMass(100.55),
+                    netMass = NetMass(80.45)
+                  )
+                ),
+                packaging = Some(
+                  NonEmptyList.one(
+                    Packaging(
+                      sequenceNumber = None,
+                      typeOfPackages = None,
+                      numberOfPackages = None,
+                      shippingMarks = None
                     )
                   )
                 )
@@ -476,9 +365,6 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |    "discrepanciesExist" : false,
           |    "splitIndicator" : true
           |  },
-          |  "customsOfficeOfExitActual" : {
-          |    "referenceNumber" : "referenceNumber"
-          |  },
           |  "goodsShipment" : {
           |    "consignment" : {
           |      "referenceNumberUCR" : "referenceNumberUcr",
@@ -487,8 +373,7 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |        "goodsReference" : [ { } ]
           |      } ],
           |      "locationOfGoods" : {
-          |        "typeOfLocation" : "typeOfLocation",
-          |        "qualifierOfIdentification" : "qualifierIdentification"
+          |        "goodsLocationCode" : "glc"
           |      },
           |      "activeBorderTransportMeans" : { },
           |      "transportDocument" : [ { } ]
@@ -539,34 +424,25 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           discrepanciesExist = DiscrepanciesExist(false),
           splitIndicator = SplitIndicator(true)
         ),
-        customsOfficeOfExitActual = CustomsOfficeOfExitActual(
-          referenceNumber = ReferenceNumber("referenceNumber")
-        ),
-        goodsShipment = Some(
-          GoodsShipment(
-            consignment = Consignment(
-              modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
-              referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
-              parentUcrId = Some(ParentUcrId("parentUcrId")),
-              transportEquipment = None,
-              locationOfGoods = LocationOfGoods(
-                typeOfLocation = TypeOfLocation("typeOfLocation"),
-                qualifierOfIdentification = QualifierOfIdentification("qualifierIdentification"),
-                authorisationNumber = Some(AuthorisationNumber("authorisationNumber")),
-                additionalIdentifier = Some(AdditionalIdentifier("additionalIdentifier")),
-                unLocode = Some(UnLocode("unLocode"))
-              ),
-              activeBorderTransportMeans = Some(
-                ActiveBorderTransportMeans(
-                  typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
-                  identificationNumber = Some(IdentificationNumber("identificationNumber")),
-                  nationality = Some(Nationality("nationality"))
-                )
-              ),
-              transportDocument = None
+        goodsShipment = GoodsShipment(
+          consignment = Consignment(
+            modeOfTransportAtTheBorder = Some(ModeOfTransportAtTheBorder(1)),
+            referenceNumberUCR = ReferenceNumberUcr("referenceNumberUcr"),
+            parentUcrId = Some(ParentUcrId("parentUcrId")),
+            transportEquipment = None,
+            locationOfGoods = LocationOfGoods(
+              goodsLocationCode = GoodsLocationCode("glc")
             ),
-            goodsItem = None
-          )
+            activeBorderTransportMeans = Some(
+              ActiveBorderTransportMeans(
+                typeOfIdentification = Some(TypeOfIdentification("typeOfIdentification")),
+                identificationNumber = Some(IdentificationNumber("identificationNumber")),
+                nationality = Some(Nationality("nationality"))
+              )
+            ),
+            transportDocument = None
+          ),
+          goodsItem = None
         ),
         metadata = NonEmptyList.one(
           NotificationEvent(
@@ -601,20 +477,13 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
           |    "discrepanciesExist" : false,
           |    "splitIndicator" : true
           |  },
-          |  "customsOfficeOfExitActual" : {
-          |    "referenceNumber" : "referenceNumber"
-          |  },
           |  "goodsShipment" : {
           |    "consignment" : {
           |      "modeOfTransportAtTheBorder" : 1,
           |      "referenceNumberUCR" : "referenceNumberUcr",
           |      "parentUcrId" : "parentUcrId",
           |      "locationOfGoods" : {
-          |        "typeOfLocation" : "typeOfLocation",
-          |        "qualifierOfIdentification" : "qualifierIdentification",
-          |        "authorisationNumber" : "authorisationNumber",
-          |        "additionalIdentifier" : "additionalIdentifier",
-          |        "unLocode" : "unLocode"
+          |        "goodsLocationCode" : "glc"
           |      },
           |      "activeBorderTransportMeans" : {
           |        "typeOfIdentification" : "typeOfIdentification",
@@ -665,28 +534,6 @@ class MongoAesIE507MessageSpec extends AnyFreeSpecLike, Matchers, EitherValues, 
             MongoAesIE507Message.mongoFormat
               .writes(TestData.mongoAesIE507MessageAllFields) shouldBe
               TestData.mongoAesIE507MessageAllFieldsJson
-          }
-        }
-      }
-
-      "when all optional fields are missing" - {
-
-        "should read a JsValue" - {
-
-          "successfully" in {
-            MongoAesIE507Message.mongoFormat
-              .reads(TestData.mongoAesIE507MessageNoOptionalGoodsShipmentJson)
-              .asEither
-              .value shouldBe TestData.mongoAesIE507MessageNoOptionalGoodsShipment
-          }
-        }
-
-        "should write a JsValue" - {
-
-          "successfully" in {
-            MongoAesIE507Message.mongoFormat
-              .writes(TestData.mongoAesIE507MessageNoOptionalGoodsShipment) shouldBe
-              TestData.mongoAesIE507MessageNoOptionalGoodsShipmentJson
           }
         }
       }

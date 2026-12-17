@@ -16,9 +16,9 @@
 
 package uk.gov.hmrc.automatedexportsystem.services
 
-import uk.gov.hmrc.automatedexportsystem.models.IE507.{CorrelationId, EoriNumber}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
-import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.{EisIE507Body, EisIE507Header, EisIE507Message, MessageIdentification}
+import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.{EisIE507Body, EisIE507Header, EisIE507Message}
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisIE507Request, EisIE507RequestHeaders}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
 
@@ -30,14 +30,16 @@ import javax.inject.{Inject, Singleton}
 @Singleton
 class EisIE507Factory @Inject() (clock: Clock):
   def request(
-    aesIE507Message: AesIE507Message,
-    eori:            EoriNumber,
-    authorization:   HttpHeader.Authorization,
-    correlationId:   CorrelationId
+    aesIE507Message:           AesIE507Message,
+    customsOfficeOfExitActual: CustomsOfficeOfExitActual,
+    glcSplit:                  (TypeOfLocation, QualifierOfIdentification, UnLocode),
+    eori:                      EoriNumber,
+    authorization:             HttpHeader.Authorization,
+    correlationId:             CorrelationId
   ): EisIE507Request =
     val instantNow: Instant = Instant.now(clock)
 
-    val httpDateFormatter =
+    val httpDateFormatter: DateTimeFormatter =
       DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss 'UTC'", Locale.ENGLISH).withZone(ZoneOffset.UTC)
 
     val dateHeader: HttpHeader.Date =
@@ -53,10 +55,40 @@ class EisIE507Factory @Inject() (clock: Clock):
         MessageIdentification(correlationId.value)
       )
 
-    val messageBody: EisIE507Body = EisIE507Body.fromAesIE507Message(aesIE507Message)
+    val messageBody: EisIE507Body = EisIE507Body(
+      aesIE507Message.exportOperation,
+      customsOfficeOfExitActual,
+      getGoodsShipmentEis(
+        aesIE507Message.goodsShipment,
+        LocationOfGoodsEis(
+          glcSplit._1,
+          glcSplit._2,
+          authorisationNumber = None,
+          additionalIdentifier = None,
+          unLocode = Some(glcSplit._3)
+        )
+      )
+    )
 
     val message: EisIE507Message = EisIE507Message(messageHeader, messageBody)
 
     EisIE507Request(headers, message)
   end request
+
+  private def getGoodsShipmentEis(
+    goodsShipment:      GoodsShipment,
+    locationOfGoodsEis: LocationOfGoodsEis
+  ): GoodsShipmentEis =
+    GoodsShipmentEis(
+      ConsignmentEis(
+        goodsShipment.consignment.modeOfTransportAtTheBorder,
+        goodsShipment.consignment.referenceNumberUCR,
+        goodsShipment.consignment.parentUcrId,
+        goodsShipment.consignment.transportEquipment,
+        locationOfGoodsEis,
+        goodsShipment.consignment.activeBorderTransportMeans,
+        goodsShipment.consignment.transportDocument
+      ),
+      goodsShipment.goodsItem
+    )
 end EisIE507Factory

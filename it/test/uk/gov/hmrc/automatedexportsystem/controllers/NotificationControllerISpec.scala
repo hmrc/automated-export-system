@@ -21,7 +21,7 @@ import helpers.XmlOps
 import org.mockito.Mockito.when
 import org.scalacheck.Arbitrary.arbitrary
 import play.api.inject
-import play.api.inject.Binding
+import play.api.inject.guice.GuiceableModule
 import play.api.mvc.{AnyContentAsXml, Result}
 import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers}
@@ -34,6 +34,7 @@ import uk.gov.hmrc.automatedexportsystem.repositories.AesIE507RepositoryImpl
 
 import java.time.{Clock, Instant}
 import scala.concurrent.Future
+import scala.concurrent.duration.DurationInt
 import scala.xml.{Elem, XML as Xml}
 
 class NotificationControllerISpec extends BaseISpec with MongoAesIE507MessageGenerator:
@@ -70,10 +71,12 @@ class NotificationControllerISpec extends BaseISpec with MongoAesIE507MessageGen
 
   lazy val clock: Clock = mock[Clock]
 
-  override def bindingOverrides: Seq[Binding[_]] =
+  override def bindingOverrides: Seq[GuiceableModule] =
     super.bindingOverrides ++ Seq(
       inject.bind[Clock].toInstance(clock)
     )
+
+  override given patienceConfig: PatienceConfig = PatienceConfig(1500.millis, 15.millis)
 
   override def beforeEach(): Unit =
     super.beforeEach()

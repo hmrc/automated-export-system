@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.automatedexportsystem.models.IE507.eis
+package uk.gov.hmrc.automatedexportsystem.models.IE507
 
 import uk.gov.hmrc.automatedexportsystem.xml.XmlWriter
 import uk.gov.hmrc.automatedexportsystem.xml.XmlWriter.toXml
 
-final case class MessageIdentification(value: String) extends AnyVal
+final case class MessageRecipient(value: String) extends AnyVal
 
-object MessageIdentification:
-  given messageIdentificationXmlWriter: XmlWriter[MessageIdentification] =
+object MessageRecipient:
+  given messageRecipientXmlWriter: XmlWriter[MessageRecipient] =
     (o, label) => o.value.toXml(label)

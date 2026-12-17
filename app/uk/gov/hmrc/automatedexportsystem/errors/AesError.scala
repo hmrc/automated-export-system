@@ -115,6 +115,7 @@ enum EisServiceError(val message: String, val responseCode: ResponseCode) extend
   val exception: Option[Throwable] = None
 
   case SubmissionFailedError(override val message: String) extends EisServiceError(message, InternalServerError)
+  case GlcWrongPattern extends EisServiceError("GoodsLocationCode format is incorrect", UnprocessableEntity)
 
 enum CsvResourceReaderError(val message: String):
   case CsvResourceNotFound(path: String) extends CsvResourceReaderError(s"CSV resource $path not found")

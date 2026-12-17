@@ -14,13 +14,21 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.automatedexportsystem.models.IE507.eis
+package uk.gov.hmrc.automatedexportsystem.models.IE507
 
-import uk.gov.hmrc.automatedexportsystem.xml.XmlWriter
+import play.api.libs.json.{Format, Json}
 import uk.gov.hmrc.automatedexportsystem.xml.XmlWriter.toXml
+import uk.gov.hmrc.automatedexportsystem.xml.{XmlReader, XmlWriter}
 
-final case class MessageRecipient(value: String) extends AnyVal
+import java.util.UUID
 
-object MessageRecipient:
-  given messageRecipientXmlWriter: XmlWriter[MessageRecipient] =
-    (o, label) => o.value.toXml(label)
+case class SubmissionId(value: UUID) extends AnyVal
+
+object SubmissionId:
+  given mongoFormat: Format[SubmissionId] = Json.valueFormat[SubmissionId]
+
+  given submissionIdXmlWriter: XmlWriter[SubmissionId] =
+    (o, label) => o.value.toString.toXml(label)
+
+  given submissionIdXmlReader: XmlReader[SubmissionId] =
+    XmlReader.uuidReader.map(SubmissionId.apply)
