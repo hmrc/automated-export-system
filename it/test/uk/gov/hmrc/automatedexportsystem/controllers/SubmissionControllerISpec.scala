@@ -1157,7 +1157,7 @@ class SubmissionControllerISpec extends BaseISpec:
       }
     }
 
-    "should handle an incoming GET request to the /submissions endpoint" - {
+    "should handle an incoming GET request to the /submissionSummaries endpoint" - {
 
       "when the request contains a valid EORI" - {
 
@@ -1177,7 +1177,7 @@ class SubmissionControllerISpec extends BaseISpec:
             await(aesIE507Repository.collection.insertMany(Seq(mongoAesIE507Message1, mongoAesIE507Message2)).head())
 
             val request: FakeRequest[AnyContentAsEmpty.type] =
-              FakeRequest(Helpers.GET, "/automated-export-system/submissions")
+              FakeRequest(Helpers.GET, "/automated-export-system/submissionSummaries")
                 .withHeaders(
                   Helpers.AUTHORIZATION -> "Bearer valid-token-123",
                   "X-Session-ID"        -> "some-session-id"
@@ -1224,7 +1224,7 @@ class SubmissionControllerISpec extends BaseISpec:
             )
 
             val request: FakeRequest[AnyContentAsEmpty.type] =
-              FakeRequest(Helpers.GET, "/automated-export-system/submissions")
+              FakeRequest(Helpers.GET, "/automated-export-system/submissionSummaries")
                 .withHeaders(
                   Helpers.AUTHORIZATION -> "Bearer valid-token-123",
                   "X-Session-ID"        -> "some-session-id"
@@ -1271,7 +1271,7 @@ class SubmissionControllerISpec extends BaseISpec:
               .thenReturn(EitherT(Future.successful(Left(mongoUnexpectedError))))
 
             val request: FakeRequest[AnyContentAsEmpty.type] =
-              FakeRequest(Helpers.GET, "/automated-export-system/submissions")
+              FakeRequest(Helpers.GET, "/automated-export-system/submissionSummaries")
                 .withHeaders(
                   Helpers.AUTHORIZATION -> "Bearer valid-token-123",
                   "X-Session-ID"        -> "some-session-id"
