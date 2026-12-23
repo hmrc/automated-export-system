@@ -646,7 +646,7 @@ class SubmissionControllerISpec extends BaseISpec:
           "and the submission is successfully submitted to EIS" in new Setup {
             val requestXml: Elem = aesIE507MessageAllOptionalsXml
 
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -656,7 +656,7 @@ class SubmissionControllerISpec extends BaseISpec:
                 )
             )
 
-            stubFor(
+            wireMockServer.stubFor(
               eisPostRequestMappingBuilder(eisIE507MessageAllOptionalsXml)
                 .willReturn(
                   aResponse()
@@ -673,7 +673,7 @@ class SubmissionControllerISpec extends BaseISpec:
                 .withBody(requestXml)
 
             val result: Future[Result] = Helpers.route(app, request).value
-            println(Helpers.contentAsString(result))
+
             Helpers.status(result)         shouldBe Helpers.ACCEPTED
             Helpers.contentType(result)    shouldBe None
             Helpers.contentAsBytes(result) shouldBe ByteString.empty
@@ -685,7 +685,7 @@ class SubmissionControllerISpec extends BaseISpec:
           "and the submission is successfully submitted to EIS" in new Setup {
             val requestXml: Elem = aesIE507MessageNoOptionalsXml
 
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -695,7 +695,7 @@ class SubmissionControllerISpec extends BaseISpec:
                 )
             )
 
-            stubFor(
+            wireMockServer.stubFor(
               eisPostRequestMappingBuilder(eisIE507MessageNoOptionalsXml)
                 .willReturn(
                   aResponse()
@@ -712,7 +712,7 @@ class SubmissionControllerISpec extends BaseISpec:
                 .withBody(requestXml)
 
             val result: Future[Result] = Helpers.route(app, request).value
-            println(Helpers.contentAsString(result))
+
             Helpers.status(result)         shouldBe Helpers.ACCEPTED
             Helpers.contentType(result)    shouldBe None
             Helpers.contentAsBytes(result) shouldBe ByteString.empty
@@ -729,7 +729,7 @@ class SubmissionControllerISpec extends BaseISpec:
             "with a 400 errorCode" in new Setup {
               val requestXml: Elem = aesIE507MessageAllOptionalsXml
 
-              stubFor(
+              wireMockServer.stubFor(
                 post(urlEqualTo("/auth/authorise"))
                   .willReturn(
                     aResponse()
@@ -753,7 +753,7 @@ class SubmissionControllerISpec extends BaseISpec:
                   </sourceFaultDetail>
                 </errorDetail>
 
-              stubFor(
+              wireMockServer.stubFor(
                 eisPostRequestMappingBuilder(eisIE507MessageAllOptionalsXml)
                   .willReturn(
                     aResponse()
@@ -783,7 +783,7 @@ class SubmissionControllerISpec extends BaseISpec:
             "with a 500 errorCode" in new Setup {
               val requestXml: Elem = aesIE507MessageAllOptionalsXml
 
-              stubFor(
+              wireMockServer.stubFor(
                 post(urlEqualTo("/auth/authorise"))
                   .willReturn(
                     aResponse()
@@ -807,7 +807,7 @@ class SubmissionControllerISpec extends BaseISpec:
                   </sourceFaultDetail>
                 </errorDetail>
 
-              stubFor(
+              wireMockServer.stubFor(
                 eisPostRequestMappingBuilder(eisIE507MessageAllOptionalsXml)
                   .willReturn(
                     aResponse()
@@ -843,7 +843,7 @@ class SubmissionControllerISpec extends BaseISpec:
         "when the request contains a valid XML body that doesn't pass AES IE507 request schema validation" - {
 
           "due to missing required elements" in new Setup {
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -899,7 +899,7 @@ class SubmissionControllerISpec extends BaseISpec:
           }
 
           "due to elements not matching the required patterns" in new Setup {
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1039,7 +1039,7 @@ class SubmissionControllerISpec extends BaseISpec:
                 )
               )
 
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1097,7 +1097,7 @@ class SubmissionControllerISpec extends BaseISpec:
           "due to an unexpected error encountered when submitting the message to EIS" in new Setup {
             val requestXml: Elem = aesIE507MessageNoOptionalsXml
 
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1164,7 +1164,7 @@ class SubmissionControllerISpec extends BaseISpec:
         "and return a 200 response" - {
 
           "when there are submissions found with that EORI" in new Setup {
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1213,7 +1213,7 @@ class SubmissionControllerISpec extends BaseISpec:
           }
 
           "when there are no submissions found with that EORI" in new Setup {
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1255,7 +1255,7 @@ class SubmissionControllerISpec extends BaseISpec:
               )
               .build()
 
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1305,7 +1305,7 @@ class SubmissionControllerISpec extends BaseISpec:
         "and return a 200 response" - {
 
           "when there is a submission found with that EORI and given submissionId" in new Setup {
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1400,7 +1400,7 @@ class SubmissionControllerISpec extends BaseISpec:
         "and return a 404 response" - {
 
           "when there is no submission found with that EORI and given submissionId" in new Setup {
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1438,7 +1438,7 @@ class SubmissionControllerISpec extends BaseISpec:
           "when there is an unexpected error encountered while retrieving the submission" in new Setup {
             val aesIE507Repository: AesIE507Repository = mock[AesIE507Repository]
 
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1573,7 +1573,7 @@ class SubmissionControllerISpec extends BaseISpec:
                 </n:CC507C>
               end cancellationMessageXml
 
-              stubFor(
+              wireMockServer.stubFor(
                 post(urlEqualTo("/auth/authorise"))
                   .willReturn(
                     aResponse()
@@ -1583,7 +1583,7 @@ class SubmissionControllerISpec extends BaseISpec:
                   )
               )
 
-              stubFor(
+              wireMockServer.stubFor(
                 eisPostRequestMappingBuilder(cancellationMessageXml)
                   .withHeader(CustomHeaderNames.X_CORRELATION_ID, equalTo(correlationId.value))
                   .willReturn(
@@ -1646,7 +1646,7 @@ class SubmissionControllerISpec extends BaseISpec:
                   </Body>
                 </n:CC507C>
 
-              stubFor(
+              wireMockServer.stubFor(
                 post(urlEqualTo("/auth/authorise"))
                   .willReturn(
                     aResponse()
@@ -1656,7 +1656,7 @@ class SubmissionControllerISpec extends BaseISpec:
                   )
               )
 
-              stubFor(
+              wireMockServer.stubFor(
                 eisPostRequestMappingBuilder(cancellationMessageXml)
                   .withHeader(CustomHeaderNames.X_CORRELATION_ID, equalTo(correlationId.value))
                   .willReturn(
@@ -1697,7 +1697,7 @@ class SubmissionControllerISpec extends BaseISpec:
         "and return a 404 response" - {
 
           "when there is no submission found with that EORI and submissionId" in new Setup {
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()
@@ -1736,7 +1736,7 @@ class SubmissionControllerISpec extends BaseISpec:
           "when there is an unexpected error encountered while updating the submission" in new Setup {
             val aesIE507Repository: AesIE507Repository = mock[AesIE507Repository]
 
-            stubFor(
+            wireMockServer.stubFor(
               post(urlEqualTo("/auth/authorise"))
                 .willReturn(
                   aResponse()

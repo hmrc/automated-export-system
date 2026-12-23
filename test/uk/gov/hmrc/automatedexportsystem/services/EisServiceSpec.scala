@@ -16,7 +16,10 @@
 
 package uk.gov.hmrc.automatedexportsystem.services
 
+import ch.qos.logback.classic.Level
 import helpers.EitherTFutureOps.{toEitherTLeft, toEitherTRight}
+import helpers.LogCapturing
+import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.EitherValues
 import org.scalatest.concurrent.ScalaFutures
@@ -29,6 +32,7 @@ import uk.gov.hmrc.automatedexportsystem.errors.{ConnectorError, EisServiceError
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.*
+import uk.gov.hmrc.automatedexportsystem.models.audit.{AesIE507MessageAuditEvent, AesIE507MessageAuditType}
 import uk.gov.hmrc.automatedexportsystem.models.codelists.*
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request, EisIE507RequestHeaders, SourceFaultDetail}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
@@ -36,9 +40,9 @@ import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.{Instant, LocalDateTime}
 import java.util.UUID
-import scala.concurrent.ExecutionContext
+import scala.concurrent.{ExecutionContext, Future}
 
-class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValues, MockitoSugar:
+class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValues, MockitoSugar, LogCapturing:
   object TestData:
     val id:            UUID          = UUID.fromString("6fb33641-6dc7-4a4f-adef-06238c13a317")
     val instant:       Instant       = Instant.parse("2026-08-29T00:00:00.000Z")
@@ -161,10 +165,11 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
   val eisConnector:       EisConnector       = mock[EisConnector]
   val eisIE507Factory:    EisIE507Factory    = mock[EisIE507Factory]
   val glcCodeListService: GlcCodeListService = mock[GlcCodeListService]
+  val auditService:       AuditService       = mock[AuditService]
   val appConfig:          AppConfig          = mock[AppConfig]
 
   val eisService: EisService =
-    EisService(eisConnector, eisIE507Factory, glcCodeListService, appConfig)
+    EisService(eisConnector, eisIE507Factory, glcCodeListService, auditService, appConfig)
 
   "EisService" - {
 
@@ -176,6 +181,8 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
 
           "when EisConnector returns nothing" in {
             when(appConfig.eisToken).thenReturn(TestData.eisToken)
+
+            when(appConfig.auditingEnabled).thenReturn(true)
 
             when(glcCodeListService.getEntryByCode(GlcLocationCode(TestData.glc.value)))
               .thenReturn(Some(TestData.glcCodeListEntry))
@@ -194,17 +201,32 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
             when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
               .thenReturn(Right(()).toEitherTRight[ConnectorError])
 
-            val result: Either[EisErrorResponse, Unit] = eisService
-              .submitMessage(
-                TestData.aesIE507Message,
-                TestData.eoriNumber,
-                TestData.correlationId
-              )
-              .value
-              .futureValue
-              .value
+            when(auditService.send(any[AesIE507MessageAuditEvent])(using any[HeaderCarrier]))
+              .thenReturn(Future.successful(()))
 
-            result shouldBe Right(())
+            withLogCaptureFrom[EisService](Level.DEBUG) { events =>
+              val result: Either[EisErrorResponse, Unit] =
+                eisService
+                  .submitMessage(
+                    TestData.aesIE507Message,
+                    TestData.eoriNumber,
+                    TestData.correlationId
+                  )
+                  .value
+                  .futureValue
+                  .value
+
+              result shouldBe Right(())
+
+              val logMessage: String =
+                events
+                  .find(event => event.getLevel == Level.DEBUG)
+                  .map(_.getFormattedMessage)
+                  .filter(_.startsWith("Sending"))
+                  .getOrElse(fail("Expected DEBUG logging event not found"))
+
+              logMessage shouldBe s"Sending ${AesIE507MessageAuditType.Success.value} audit event"
+            }
           }
         }
 
@@ -212,6 +234,8 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
 
           "when EisConnector returns an EisErrorResponse" in {
             when(appConfig.eisToken).thenReturn(TestData.eisToken)
+
+            when(appConfig.auditingEnabled).thenReturn(true)
 
             when(glcCodeListService.getEntryByCode(GlcLocationCode(TestData.glc.value)))
               .thenReturn(Some(TestData.glcCodeListEntry))
@@ -230,17 +254,31 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
             when(eisConnector.submitMessage(TestData.eisIE507Request)(using hc))
               .thenReturn(Left(TestData.eisErrorResponse).toEitherTRight[ConnectorError])
 
-            val result: Either[EisErrorResponse, Unit] = eisService
-              .submitMessage(
-                TestData.aesIE507Message,
-                TestData.eoriNumber,
-                TestData.correlationId
-              )
-              .value
-              .futureValue
-              .value
+            when(auditService.send(any[AesIE507MessageAuditEvent])(using any[HeaderCarrier]))
+              .thenReturn(Future.successful(()))
 
-            result shouldBe Left(TestData.eisErrorResponse)
+            withLogCaptureFrom[EisService](Level.DEBUG) { events =>
+              val result: Either[EisErrorResponse, Unit] = eisService
+                .submitMessage(
+                  TestData.aesIE507Message,
+                  TestData.eoriNumber,
+                  TestData.correlationId
+                )
+                .value
+                .futureValue
+                .value
+
+              result shouldBe Left(TestData.eisErrorResponse)
+
+              val logMessage: String =
+                events
+                  .find(event => event.getLevel == Level.DEBUG)
+                  .map(_.getFormattedMessage)
+                  .filter(_.startsWith("Sending"))
+                  .getOrElse(fail("Expected DEBUG logging event not found"))
+
+              logMessage shouldBe s"Sending ${AesIE507MessageAuditType.Failure.value} audit event"
+            }
           }
         }
 
