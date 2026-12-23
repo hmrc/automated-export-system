@@ -17,11 +17,13 @@
 package uk.gov.hmrc.automatedexportsystem.services
 
 import cats.data.EitherT
+import play.api.Logging
 import uk.gov.hmrc.automatedexportsystem.config.AppConfig
 import uk.gov.hmrc.automatedexportsystem.connectors.EisConnector
 import uk.gov.hmrc.automatedexportsystem.errors.EisServiceError
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
+import uk.gov.hmrc.automatedexportsystem.models.audit.{AesIE507MessageAuditEvent, AesIE507MessageAuditType}
 import uk.gov.hmrc.automatedexportsystem.models.codelists.GlcLocationCode
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
@@ -35,8 +37,10 @@ class EisService @Inject() (
   eisConnector:       EisConnector,
   eisIE507Factory:    EisIE507Factory,
   glcCodeListService: GlcCodeListService,
+  auditService:       AuditService,
   appConfig:          AppConfig
-)(using protected val ec: ExecutionContext):
+)(using protected val ec: ExecutionContext)
+    extends Logging:
   def submitMessage(
     aesIE507Message: AesIE507Message,
     eoriNumber:      EoriNumber,
@@ -68,6 +72,27 @@ class EisService @Inject() (
       .flatMap(request =>
         eisConnector
           .submitMessage(request)
+          .semiflatTap {
+            case Right(_) =>
+              logger.debug(s"Sending ${AesIE507MessageAuditType.Success.value} audit event")
+
+              auditService.send(
+                AesIE507MessageAuditEvent.success(
+                  correlationId,
+                  aesIE507Message
+                )
+              )
+            case Left(eisErrorResponse) =>
+              logger.debug(s"Sending ${AesIE507MessageAuditType.Failure.value} audit event")
+
+              auditService.send(
+                AesIE507MessageAuditEvent.failure(
+                  correlationId,
+                  aesIE507Message,
+                  eisErrorResponse
+                )
+              )
+          }
           .leftMap(_ =>
             EisServiceError.SubmissionFailedError(
               s"Failed to submit IE507 message to EIS. " +

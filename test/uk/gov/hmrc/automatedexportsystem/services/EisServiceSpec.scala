@@ -17,6 +17,7 @@
 package uk.gov.hmrc.automatedexportsystem.services
 
 import helpers.EitherTFutureOps.{toEitherTLeft, toEitherTRight}
+import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.EitherValues
 import org.scalatest.concurrent.ScalaFutures
@@ -29,6 +30,7 @@ import uk.gov.hmrc.automatedexportsystem.errors.{ConnectorError, EisServiceError
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
 import uk.gov.hmrc.automatedexportsystem.models.IE507.eis.*
+import uk.gov.hmrc.automatedexportsystem.models.audit.AesIE507MessageAuditEvent
 import uk.gov.hmrc.automatedexportsystem.models.codelists.*
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request, EisIE507RequestHeaders, SourceFaultDetail}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
@@ -36,7 +38,7 @@ import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.{Instant, LocalDateTime}
 import java.util.UUID
-import scala.concurrent.ExecutionContext
+import scala.concurrent.{ExecutionContext, Future}
 
 class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValues, MockitoSugar:
   object TestData:
@@ -161,10 +163,14 @@ class EisServiceSpec extends AnyFreeSpecLike, Matchers, ScalaFutures, EitherValu
   val eisConnector:       EisConnector       = mock[EisConnector]
   val eisIE507Factory:    EisIE507Factory    = mock[EisIE507Factory]
   val glcCodeListService: GlcCodeListService = mock[GlcCodeListService]
+  val auditService:       AuditService       = mock[AuditService]
   val appConfig:          AppConfig          = mock[AppConfig]
 
   val eisService: EisService =
-    EisService(eisConnector, eisIE507Factory, glcCodeListService, appConfig)
+    EisService(eisConnector, eisIE507Factory, glcCodeListService, auditService, appConfig)
+
+  when(auditService.send(any[AesIE507MessageAuditEvent])(using any[HeaderCarrier]))
+    .thenReturn(Future.successful(()))
 
   "EisService" - {
 
