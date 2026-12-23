@@ -23,7 +23,7 @@ import uk.gov.hmrc.automatedexportsystem.connectors.EisConnector
 import uk.gov.hmrc.automatedexportsystem.errors.EisServiceError
 import uk.gov.hmrc.automatedexportsystem.models.IE507.*
 import uk.gov.hmrc.automatedexportsystem.models.IE507.aes.AesIE507Message
-import uk.gov.hmrc.automatedexportsystem.models.audit.{AesIE507MessageAuditEvent, AesIE507MessageAuditType}
+import uk.gov.hmrc.automatedexportsystem.models.audit.AesIE507MessageAuditEvent
 import uk.gov.hmrc.automatedexportsystem.models.codelists.GlcLocationCode
 import uk.gov.hmrc.automatedexportsystem.models.eis.{EisErrorResponse, EisIE507Request}
 import uk.gov.hmrc.automatedexportsystem.models.http.HttpHeader
@@ -74,18 +74,14 @@ class EisService @Inject() (
           .submitMessage(request)
           .semiflatTap {
             case Right(_) =>
-              logger.debug(s"Sending ${AesIE507MessageAuditType.Success.value} audit event")
-
-              auditService.send(
+              sendAesIE507MessageAuditEvent(
                 AesIE507MessageAuditEvent.success(
                   correlationId,
                   aesIE507Message
                 )
               )
             case Left(eisErrorResponse) =>
-              logger.debug(s"Sending ${AesIE507MessageAuditType.Failure.value} audit event")
-
-              auditService.send(
+              sendAesIE507MessageAuditEvent(
                 AesIE507MessageAuditEvent.failure(
                   correlationId,
                   aesIE507Message,
@@ -107,6 +103,13 @@ class EisService @Inject() (
       Some(s"EORI: ${eoriNumber.value}"),
       submissionId.map(submissionId => s"submissionId: ${submissionId.value}")
     ).flatten.mkString(", ")
+
+  private def sendAesIE507MessageAuditEvent(auditEvent: AesIE507MessageAuditEvent)(using HeaderCarrier): Future[Unit] =
+    if appConfig.auditingEnabled then
+      logger.debug(s"Sending ${auditEvent.auditType.value} audit event")
+
+      auditService.send(auditEvent)
+    else Future.successful(logger.debug(s"Auditing disabled"))
 
   private def splitGlc(
     glc: GoodsLocationCode

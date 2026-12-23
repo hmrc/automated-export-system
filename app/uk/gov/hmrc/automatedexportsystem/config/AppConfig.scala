@@ -48,3 +48,5 @@ class AppConfig @Inject() (config: Configuration):
 
   lazy val csvLoaderStartupLoadTimeInSecondsGlcCodeList: FiniteDuration =
     config.get[FiniteDuration]("csvLoader.startup.loadTimeInSeconds.glcCodeList")
+
+  lazy val auditingEnabled: Boolean = config.get("auditing.enabled")
