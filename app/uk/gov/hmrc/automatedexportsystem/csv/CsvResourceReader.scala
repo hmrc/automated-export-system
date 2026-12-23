@@ -23,6 +23,7 @@ import org.apache.pekko.util.ByteString
 import play.api.Environment
 import uk.gov.hmrc.automatedexportsystem.errors.CsvResourceReaderError
 
+import java.io.InputStream
 import javax.inject.{Inject, Singleton}
 
 @Singleton
@@ -30,7 +31,7 @@ class CsvResourceReader @Inject() (env: Environment):
   def read(csv: CsvResource): Either[CsvResourceReaderError, Source[List[ByteString], NotUsed]] =
     val csvPath: String = csv.path
 
-    val resource =
+    val resource: Either[CsvResourceReaderError, InputStream] =
       env
         .resourceAsStream(csvPath)
         .toRight(CsvResourceReaderError.CsvResourceNotFound(csvPath))

@@ -181,7 +181,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
       "should return nothing" - {
 
         "when the EIS endpoint returns a 204 response with no content" in {
-          stubFor(
+          wireMockServer.stubFor(
             eisPostRequestMappingBuilder
               .willReturn(
                 aResponse()
@@ -203,7 +203,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
       "should return an EisErrorResponse" - {
 
         "when the EIS endpoint returns a 400 response with an error body" in {
-          stubFor(
+          wireMockServer.stubFor(
             eisPostRequestMappingBuilder
               .willReturn(
                 aResponse()
@@ -239,7 +239,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
         }
 
         "when the EIS endpoint returns a 500 response with an error body" in {
-          stubFor(
+          wireMockServer.stubFor(
             eisPostRequestMappingBuilder
               .willReturn(
                 aResponse()
@@ -276,7 +276,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
       }
 
       "should log the submitted payload and headers without authorization" in {
-        stubFor(
+        wireMockServer.stubFor(
           eisPostRequestMappingBuilder
             .willReturn(
               aResponse()
@@ -352,7 +352,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
       "should return a ConnectorError" - {
 
         "when the EIS endpoint returns a response with an invalid XML body" in {
-          stubFor(
+          wireMockServer.stubFor(
             eisPostRequestMappingBuilder
               .willReturn(
                 aResponse()
@@ -381,7 +381,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
         "when the EIS endpoint returns a response for which the body failed to be deserialized" - {
 
           "when response status is successful" in {
-            stubFor(
+            wireMockServer.stubFor(
               eisPostRequestMappingBuilder
                 .willReturn(
                   aResponse()
@@ -411,7 +411,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
           }
 
           "when response status is unsuccessful" in {
-            stubFor(
+            wireMockServer.stubFor(
               eisPostRequestMappingBuilder
                 .willReturn(
                   aResponse()
@@ -444,7 +444,7 @@ class EisConnectorSpec extends BaseISpec with TableDrivenPropertyChecks:
         }
 
         "when the EIS endpoint returns an unexpected status response" in {
-          stubFor(
+          wireMockServer.stubFor(
             eisPostRequestMappingBuilder
               .willReturn(
                 aResponse()
